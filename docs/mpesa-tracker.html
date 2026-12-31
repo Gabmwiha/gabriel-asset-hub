@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M-Pesa Earnings Tracker — Know What You Really Earned</title>
+<meta name="description" content="Paste your M-Pesa SMS messages and get a clean monthly earnings record. Free, private, works on any phone. Built for Kenyan hustlers.">
+<style>
+  :root{
+    --green:#0E3B2E; --green-2:#14624a; --mint:#BFEAD5; --amber:#F5A524; --ink:#10221c; --paper:#F7FAF8; --red:#C0392B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6}
+  header{background:var(--green);color:#fff;padding:2.2rem 1.2rem;text-align:center}
+  header h1{font-size:1.7rem;letter-spacing:-.5px}
+  header p{opacity:.9;max-width:640px;margin:.6rem auto 0;font-size:1rem}
+  .badge{display:inline-block;background:var(--amber);color:var(--green);font-weight:700;font-size:.75rem;padding:.25rem .7rem;border-radius:999px;margin-bottom:.7rem;letter-spacing:.5px}
+  main{max-width:860px;margin:0 auto;padding:1.4rem 1.2rem 3rem}
+  .card{background:#fff;border:1px solid #dbe7e1;border-radius:14px;padding:1.3rem;margin-bottom:1.3rem;box-shadow:0 2px 8px rgba(14,59,46,.06)}
+  .card h2{color:var(--green);font-size:1.15rem;margin-bottom:.5rem}
+  .card p.hint{font-size:.9rem;color:#5a6f66;margin-bottom:.7rem}
+  textarea{width:100%;min-height:160px;border:1.5px solid #cfe0d8;border-radius:10px;padding:.9rem;font-size:.95rem;resize:vertical;font-family:inherit}
+  textarea:focus{outline:2px solid var(--green-2)}
+  .btn{display:inline-block;border:none;cursor:pointer;font-weight:700;font-size:1rem;border-radius:10px;padding:.8rem 1.6rem;transition:.15s}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:hover{background:var(--green-2)}
+  .btn-amber{background:var(--amber);color:var(--green)}
+  .btn-ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+  .btn-row{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.9rem}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.9rem}
+  .stat{border-radius:12px;padding:1rem;text-align:center}
+  .stat .label{font-size:.78rem;text-transform:uppercase;letter-spacing:.8px;opacity:.85}
+  .stat .value{font-size:1.5rem;font-weight:800;margin-top:.2rem}
+  .stat.in{background:var(--mint);color:var(--green)}
+  .stat.out{background:#FBE3DE;color:var(--red)}
+  .stat.net{background:var(--green);color:#fff}
+  .stat.count{background:#EEF2F0;color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.4rem}
+  th{background:var(--green);color:#fff;text-align:left;padding:.55rem .6rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px}
+  td{padding:.55rem .6rem;border-bottom:1px solid #e4ede8}
+  tr:hover td{background:#f0f7f3}
+  .amt-in{color:var(--green-2);font-weight:700}
+  .amt-out{color:var(--red);font-weight:700}
+  .month-head{margin:1.4rem 0 .4rem;color:var(--green);font-size:1.05rem;border-left:4px solid var(--amber);padding-left:.6rem}
+  .empty{text-align:center;color:#7a8f85;padding:1.6rem;font-size:.95rem}
+  footer{text-align:center;padding:1.6rem;font-size:.85rem;color:#5a6f66}
+  footer a{color:var(--green);font-weight:600}
+  .privacy{background:#EEF7F1;border-left:4px solid var(--green-2);padding:.8rem 1rem;border-radius:8px;font-size:.88rem;margin-bottom:1.3rem}
+  .sample{font-size:.8rem;color:#5a6f66;margin-top:.5rem;cursor:pointer;text-decoration:underline}
+  .warn{background:#FDF3E7;border-left:4px solid var(--amber);padding:.7rem 1rem;border-radius:8px;font-size:.85rem;margin-top:.8rem}
+  @media(max-width:520px){header h1{font-size:1.3rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">FREE · PRIVATE · NO SIGN-UP</div>
+  <h1>💸 M-Pesa Earnings Tracker</h1>
+  <p>Forward your M-Pesa SMS messages below and get a clean record of what you <strong>really</strong> earned this month — what came in, what went out, and the honest number left.</p>
+</header>
+<main>
+
+  <div class="privacy">🔒 <strong>Your data never leaves your phone.</strong> This page works entirely in your browser. Nothing is uploaded, nothing is saved on any server. Clear your browser data and it's gone.</div>
+
+  <div class="card">
+    <h2>1 · Paste your M-Pesa messages</h2>
+    <p class="hint">Copy the SMS confirmations from your M-Pesa inbox (one or many, any order) and paste them here.</p>
+    <textarea id="input" placeholder="Example:&#10;Confirmed. Ksh1,500.00 received from JOHN OTIENO 0712345678 on 15/12/26 at 9:14 AM. New M-Pesa balance is Ksh3,200.00.&#10;Confirmed. Ksh200.00 sent to MAMA MBOGA for account 0798765432 on 15/12/26 at 10:02 AM. New M-Pesa balance is Ksh3,000.00.&#10;Confirmed. Ksh50.00 sent to BODA RIDER PETER on 16/12/26 at 7:45 PM."></textarea>
+    <span class="sample" onclick="fillSample()">Try a sample</span>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="analyze()">📊 Calculate My Month</button>
+      <button class="btn btn-ghost" onclick="clearAll()">Clear</button>
+    </div>
+    <div class="warn" id="warn" style="display:none"></div>
+  </div>
+
+  <div id="results" style="display:none">
+
+    <div class="card">
+      <h2>2 · Your summary</h2>
+      <div class="stats">
+        <div class="stat in"><div class="label">Money In</div><div class="value" id="stat-in">—</div></div>
+        <div class="stat out"><div class="label">Money Out</div><div class="value" id="stat-out">—</div></div>
+        <div class="stat net"><div class="label">Kept</div><div class="value" id="stat-net">—</div></div>
+        <div class="stat count"><div class="label">Transactions</div><div class="value" id="stat-count">—</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-amber" onclick="exportCSV()">⬇️ Download my record (CSV)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3 · Full breakdown (by month)</h2>
+      <div id="breakdown"></div>
+    </div>
+
+    <div class="card">
+      <h2>⚠️ Watch out for these</h2>
+      <p class="hint" id="flags-hint">Common patterns we noticed in your messages.</p>
+      <ul id="flags" style="font-size:.92rem;padding-left:1.2rem"></ul>
+    </div>
+
+  </div>
+
+</main>
+<footer>
+  <p>Part of <a href="index.html">Gabriel's Money Ideas Hub</a> · Built free for Kenyan hustlers.</p>
+  <p>☕ If this saved you money, <a href="https://ko-fi.com/gabrielchege">buy the builder a coffee</a>.</p>
+</footer>
+
+<script>
+var SAMPLE = "Confirmed. Ksh1,500.00 received from JOHN OTIENO 0712345678 on 15/12/26 at 9:14 AM. New M-Pesa balance is Ksh3,200.00.\n" +
+"Confirmed. Ksh850.00 received from GRACE WANJIKU 0729876543 on 15/12/26 at 11:30 AM. New M-Pesa balance is Ksh4,050.00.\n" +
+"Confirmed. Ksh200.00 sent to MAMA MBOGA for account 0798765432 on 15/12/26 at 12:05 PM. New M-Pesa balance is Ksh3,850.00.\n" +
+"Confirmed. Ksh2,000.00 received from CLIENT JAMES 0711223344 on 16/12/26 at 8:02 AM. New M-Pesa balance is Ksh5,850.00.\n" +
+"Confirmed. Ksh50.00 sent to BODA RIDER PETER on 16/12/26 at 7:45 PM. New M-Pesa balance is Ksh5,800.00.\n" +
+"Confirmed. Ksh300.00 sent to SAFARICOM DATA for account 0711223344 on 16/12/26 at 8:10 PM. Transaction cost is Ksh3.00.\n" +
+"Confirmed. Ksh1,200.00 received from DAILY GIG ZAWADI 0755667788 on 20/12/26 at 2:15 PM. New M-Pesa balance is Ksh7,000.00.\n" +
+"Confirmed. Ksh500.00 sent to KPLC PREPAID for account 12345678 on 22/12/26 at 6:40 PM. New M-Pesa balance is Ksh6,500.00.\n" +
+"Confirmed. Ksh900.00 received from ANITA NJERI 0733445566 on 28/12/26 at 5:00 PM. New M-Pesa balance is Ksh7,400.00.";
+
+function fillSample(){ document.getElementById('input').value = SAMPLE; }
+
+function clearAll(){
+  document.getElementById('input').value='';
+  document.getElementById('results').style.display='none';
+  document.getElementById('warn').style.display='none';
+}
+
+function parseAmount(s){ return parseFloat(s.replace(/,/g,'')); }
+
+function parseMessages(text){
+  // split on "Confirmed." which starts every M-Pesa confirmation SMS
+  var chunks = text.split(/(?=Confirmed\.)/i);
+  var txs = [];
+  for (var i=0;i<chunks.length;i++){
+    var c = chunks[i].trim();
+    if (c.length < 10) continue;
+    var amtMatch = c.match(/Ksh\s?([\d,]+(?:\.\d{1,2})?)/i);
+    if (!amtMatch) continue;
+    var amount = parseAmount(amtMatch[1]);
+    var dir = 'out';
+    var party = '';
+    if (/received\s+from/i.test(c)) {
+      dir = 'in';
+      var m = c.match(/received\s+from\s+([A-Z0-9 .'&-]{2,60})/i);
+      if (m) party = m[1].replace(/\s*\d{9,}.*$/,'').trim();
+    } else {
+      dir = 'out';
+      var m2 = c.match(/(?:sent|paid|paid\s+to|withdraw|Pay\s+Bill|Buy\s+Goods|Fuliza|Sent\s+to)\s+(?:to\s+)?([A-Z0-9 .'&-]{2,60})/i);
+      if (m2) party = m2[1].replace(/\s+for\s+account.*$/i,'').replace(/\s*on\s+\d{1,2}\/\d{1,2}.*$/i,'').trim();
+      if (/Withdraw/i.test(c)) party = 'Withdrawal' + (party? ' — '+party:'');
+    }
+    var dateMatch = c.match(/on\s+(\d{1,2})\/(\d{1,2})\/(\d{2,4})/i);
+    var dateStr = '';
+    var yKey = '';
+    if (dateMatch){
+      var d = dateMatch[1], mo = dateMatch[2], y = dateMatch[3];
+      if (y.length === 2) y = '20' + y;
+      dateStr = y + '-' + ('0'+mo).slice(-2) + '-' + ('0'+d).slice(-2);
+      yKey = y + '-' + ('0'+mo).slice(-2);
+    } else {
+      dateStr = 'unknown';
+      yKey = 'unknown';
+    }
+    txs.push({amount:amount, dir:dir, party:party||'(unnamed)', date:dateStr, month:yKey});
+  }
+  return txs;
+}
+
+var LAST_TXS = [];
+
+function fmt(n){ return 'Ksh ' + n.toLocaleString('en-KE',{minimumFractionDigits:0, maximumFractionDigits:2}); }
+
+function analyze(){
+  var text = document.getElementById('input').value;
+  if (!text.trim()){ alert('Paste your M-Pesa messages first, boss.'); return; }
+  var txs = parseMessages(text);
+  if (txs.length === 0){
+    document.getElementById('warn').style.display='block';
+    document.getElementById('warn').innerHTML = "⚠️ Couldn't find any M-Pesa amounts. Make sure the messages contain amounts like <strong>Ksh1,500.00</strong>. Copy them straight from your Messages app.";
+    document.getElementById('results').style.display='none';
+    return;
+  }
+  document.getElementById('warn').style.display='none';
+  LAST_TXS = txs;
+  var tin=0, tout=0;
+  for (var i=0;i<txs.length;i++){ if (txs[i].dir==='in') tin+=txs[i].amount; else tout+=txs[i].amount; }
+  document.getElementById('stat-in').textContent = fmt(tin);
+  document.getElementById('stat-out').textContent = fmt(tout);
+  document.getElementById('stat-net').textContent = fmt(tin-tout);
+  document.getElementById('stat-count').textContent = txs.length;
+
+  // group by month
+  var months = {};
+  for (var j=0;j<txs.length;j++){
+    var k = txs[j].month;
+    if (!months[k]) months[k]=[];
+    months[k].push(txs[j]);
+  }
+  var keys = Object.keys(months).sort();
+  var html = '';
+  for (var m=0;m<keys.length;m++){
+    var list = months[keys[m]].slice().sort(function(a,b){ return a.date<b.date?-1:1; });
+    var mIn=0, mOut=0;
+    for (var q=0;q<list.length;q++){ if(list[q].dir==='in') mIn+=list[q].amount; else mOut+=list[q].amount; }
+    html += '<div class="month-head">' + (keys[m]==='unknown'?'Undated messages':keys[m]) + ' — in ' + fmt(mIn) + ' · out ' + fmt(mOut) + ' · kept ' + fmt(mIn-mOut) + '</div>';
+    html += '<table><thead><tr><th>Date</th><th>Direction</th><th>Who / What</th><th style="text-align:right">Amount</th></tr></thead><tbody>';
+    for (var r=0;r<list.length;r++){
+      var t = list[r];
+      html += '<tr><td>'+t.date+'</td><td>'+(t.dir==='in'?'⬆️ IN':'⬇️ OUT')+'</td><td>'+escapeHtml(t.party)+'</td><td style="text-align:right" class="'+(t.dir==='in'?'amt-in':'amt-out')+'">'+(t.dir==='in'?'+':'-')+fmt(t.amount)+'</td></tr>';
+    }
+    html += '</tbody></table>';
+  }
+  document.getElementById('breakdown').innerHTML = html;
+
+  // flags
+  var flags = [];
+  var outs = {};
+  for (var f=0;f<txs.length;f++){
+    if (txs[f].dir==='out'){
+      var p = txs[f].party;
+      outs[p] = (outs[p]||0) + txs[f].amount;
+    }
+  }
+  var biggest = null, biggestAmt = 0;
+  for (var name in outs){
+    if (outs[name] > biggestAmt){ biggestAmt = outs[name]; biggest = name; }
+  }
+  if (biggest) flags.push('Your biggest leak this period was <strong>'+escapeHtml(biggest)+'</strong> — it took '+fmt(biggestAmt)+' out.');
+  if (tin > 0 && tout > tin) flags.push('You spent <strong>more than you earned</strong> in this period. That is the first thing to fix.');
+  if (tin > 0 && tout <= tin*0.5) flags.push('Good discipline — you kept over <strong>50%</strong> of what came in. Repeat that.');
+  if (flags.length===0) flags.push('Nothing alarming spotted. Keep recording every month and watch the trend.');
+  var flagsHtml = '';
+  for (var g=0; g<flags.length; g++) flagsHtml += '<li>'+flags[g]+'</li>';
+  document.getElementById('flags').innerHTML = flagsHtml;
+
+  document.getElementById('results').style.display='block';
+  document.getElementById('results').scrollIntoView({behavior:'smooth'});
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function exportCSV(){
+  if (!LAST_TXS.length) return;
+  var csv = 'date,direction,party,amount_kes\n';
+  for (var i=0;i<LAST_TXS.length;i++){
+    var t = LAST_TXS[i];
+    csv += t.date + ',' + (t.dir==='in'?'IN':'OUT') + ',"' + t.party.replace(/"/g,'""') + '",' + t.amount + '\n';
+  }
+  var blob = new Blob([csv], {type:'text/csv'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mpesa-record.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>
