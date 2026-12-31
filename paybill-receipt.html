@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paybill Receipt Pro — Free M-Pesa Receipt Generator</title>
+<meta name="description" content="Turn any M-Pesa payment into a clean, branded official receipt. Free, no signup, works on any phone. Built by gabriel chege mwihaki — RiftVega Labs.">
+<style>
+  :root { --green:#0b6b3a; --dark:#0a1f14; --gold:#f4b400; --bg:#f4f7f5; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif; }
+  body { background:var(--bg); color:var(--dark); padding:16px; }
+  header { background:linear-gradient(135deg,var(--green),#0a4d2a); color:#fff; border-radius:14px; padding:22px 18px; text-align:center; }
+  header h1 { font-size:1.5rem; } header p { opacity:.9; margin-top:6px; font-size:.95rem; }
+  .wrap { max-width:720px; margin:0 auto; }
+  .card { background:#fff; border-radius:14px; padding:18px; margin-top:16px; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  label { display:block; font-weight:600; font-size:.85rem; margin:12px 0 4px; }
+  input { width:100%; padding:11px; border:1px solid #cfe0d6; border-radius:9px; font-size:1rem; }
+  input:focus { outline:2px solid var(--green); }
+  button { width:100%; margin-top:18px; padding:14px; background:var(--green); color:#fff; border:none; border-radius:10px; font-size:1.05rem; font-weight:700; cursor:pointer; }
+  button:active { transform:scale(.98); }
+  #receipt { display:none; }
+  .rhead { border-bottom:3px solid var(--gold); padding-bottom:10px; margin-bottom:12px; }
+  .rhead h2 { color:var(--green); }
+  .rhead span { color:#777; font-size:.85rem; }
+  table { width:100%; border-collapse:collapse; margin-top:8px; }
+  td { padding:8px 4px; border-bottom:1px solid #e5eee9; font-size:.95rem; }
+  td:first-child { color:#555; width:42%; }
+  .total { font-weight:800; font-size:1.1rem; color:var(--green); }
+  .badge { display:inline-block; background:#e7f5ec; color:var(--green); border-radius:999px; padding:3px 12px; font-size:.8rem; font-weight:700; margin-top:8px; }
+  .btnrow { display:flex; gap:10px; }
+  .btnrow button { background:var(--dark); }
+  footer { text-align:center; font-size:.8rem; color:#888; margin:26px 0 10px; line-height:1.6; }
+  footer b { color:var(--green); }
+  @media print { .no-print { display:none!important; } #receipt { display:block!important; } body { background:#fff; padding:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧾 Paybill Receipt Pro</h1>
+    <p>Turn any M-Pesa payment into a clean, branded official receipt. Free. No signup. Works on any phone.</p>
+  </header>
+
+  <div class="card no-print">
+    <h3>Payment details</h3>
+    <label for="biz">Your business name</label>
+    <input id="biz" placeholder="e.g. Chege Designs">
+    <label for="client">Client / payer name</label>
+    <input id="client" placeholder="e.g. Mary Wanjiru">
+    <label for="item">What was paid for</label>
+    <input id="item" placeholder="e.g. Logo design deposit">
+    <label for="amount">Amount (KSh)</label>
+    <input id="amount" type="number" inputmode="numeric" placeholder="e.g. 5000">
+    <label for="code">M-Pesa confirmation code</label>
+    <input id="code" placeholder="e.g. SGH7X2K9LM" style="text-transform:uppercase">
+    <label for="paybill">Paybill / Till (optional)</label>
+    <input id="paybill" placeholder="e.g. 4123456">
+    <button onclick="make()">Generate Receipt</button>
+  </div>
+
+  <div class="card" id="receipt">
+    <div class="rhead">
+      <h2 id="r-biz"></h2>
+      <div><span>OFFICIAL PAYMENT RECEIPT</span></div>
+      <div><span id="r-no"></span> &nbsp;·&nbsp; <span id="r-date"></span></div>
+    </div>
+    <table>
+      <tr><td>Received from</td><td id="r-client"></td></tr>
+      <tr><td>Payment for</td><td id="r-item"></td></tr>
+      <tr><td>M-Pesa code</td><td id="r-code"></td></tr>
+      <tr><td>Paybill / Till</td><td id="r-paybill"></td></tr>
+      <tr><td>Method</td><td>M-Pesa mobile money</td></tr>
+      <tr><td class="total">Amount received</td><td class="total" id="r-amount"></td></tr>
+    </table>
+    <span class="badge">✓ Payment confirmed via M-Pesa</span>
+    <div class="btnrow no-print">
+      <button onclick="window.print()">Save / Print</button>
+      <button onclick="location.reload()">New Receipt</button>
+    </div>
+  </div>
+
+  <footer>
+    Built by <b>gabriel chege mwihaki</b> · RiftVega Labs<br>
+    FairRate · M-Pesa Earnings Tracker · Paybill Receipt Pro<br>
+    www.asi1.ai
+  </footer>
+</div>
+<script>
+function make(){
+  var g=id=>document.getElementById(id).value.trim();
+  var biz=g('biz'),client=g('client'),item=g('item'),amount=g('amount'),code=g('code'),paybill=g('paybill')||'—';
+  if(!biz||!client||!item||!amount||!code){alert('Please fill business name, client, item, amount and M-Pesa code.');return;}
+  document.getElementById('r-biz').textContent=biz;
+  document.getElementById('r-no').textContent='Receipt #PRP-'+Date.now().toString().slice(-6);
+  document.getElementById('r-date').textContent=new Date().toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('r-client').textContent=client;
+  document.getElementById('r-item').textContent=item;
+  document.getElementById('r-code').textContent=code.toUpperCase();
+  document.getElementById('r-paybill').textContent=paybill;
+  document.getElementById('r-amount').textContent='KSh '+Number(amount).toLocaleString();
+  document.querySelector('.no-print.card').style.display='none';
+  document.getElementById('receipt').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
