@@ -3,52 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gabriel Chege Mwihaki — Assets Hub</title>
+<title>Gabriel Chege Mwihaki — Assets Hub | Developer, Author & Composer</title>
 <meta name="description" content="Rescue developer, author, and composer from Juja, Kenya. Websites, books, music, and open-source rescues — all in one place.">
+<meta name="author" content="Gabriel Chege Mwihaki">
+<meta property="og:title" content="Gabriel Chege Mwihaki — Assets Hub">
+<meta property="og:description" content="Rescue developer, author, and composer from Juja, Kenya. Websites, books, music, and open-source rescues.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gabmwiha.github.io/gabriel-asset-hub/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
 <!-- ================= GOOGLE ADSENSE =================
      To activate: replace CA-PUB-XXXXXXXXXXXXXXXX below with your real
-     publisher ID (ca-pub-...), then uncomment the two script tags.
+     publisher ID (ca-pub-...), then uncomment the script tag.
      Google cannot verify the site until the real ID is in place.
 ==================================================== -->
 <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Segoe UI',system-ui,sans-serif; background:#0d1117; color:#e6edf3; line-height:1.6; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Segoe UI',system-ui,sans-serif; background:#0d1117; color:#e6edf3; line-height:1.7; }
   .wrap { max-width:960px; margin:0 auto; padding:2rem 1.25rem; }
-  header { text-align:center; padding:3rem 0 2rem; }
-  header h1 { font-size:2.4rem; background:linear-gradient(90deg,#58a6ff,#bc8cff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  nav { position:sticky; top:0; background:rgba(13,17,23,.92); backdrop-filter:blur(6px); border-bottom:1px solid #21262d; z-index:10; }
+  nav .inner { max-width:960px; margin:0 auto; display:flex; gap:1.25rem; padding:0.8rem 1.25rem; flex-wrap:wrap; }
+  nav a { color:#8b949e; text-decoration:none; font-size:0.9rem; }
+  nav a:hover { color:#58a6ff; }
+  nav .brand { color:#e6edf3; font-weight:700; margin-right:auto; }
+  header { text-align:center; padding:3.5rem 0 2.5rem; }
+  header h1 { font-size:2.6rem; background:linear-gradient(90deg,#58a6ff,#bc8cff); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
   header p { color:#8b949e; font-size:1.1rem; max-width:640px; margin:0.75rem auto 0; }
-  .cta { display:inline-block; margin-top:1.25rem; padding:0.75rem 1.75rem; background:#e11d48; color:#fff; border-radius:8px; text-decoration:none; font-weight:600; }
+  .cta-row { margin-top:1.5rem; display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; }
+  .cta { display:inline-block; padding:0.75rem 1.75rem; background:#e11d48; color:#fff; border-radius:8px; text-decoration:none; font-weight:600; }
   .cta:hover { background:#be123c; }
-  section { margin:2.5rem 0; }
+  .cta.ghost { background:transparent; border:1px solid #30363d; color:#e6edf3; }
+  .cta.ghost:hover { border-color:#58a6ff; color:#58a6ff; }
+  section { margin:3rem 0; }
   h2 { font-size:1.5rem; margin-bottom:1rem; border-bottom:1px solid #21262d; padding-bottom:0.5rem; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; }
-  .card { background:#161b22; border:1px solid #30363d; border-radius:10px; padding:1.1rem; }
+  .card { background:#161b22; border:1px solid #30363d; border-radius:10px; padding:1.15rem; transition:border-color .2s; }
+  .card:hover { border-color:#58a6ff; }
   .card h3 { font-size:1.05rem; margin-bottom:0.35rem; }
   .card a { color:#58a6ff; text-decoration:none; font-size:0.9rem; }
   .card p { color:#8b949e; font-size:0.88rem; margin-top:0.4rem; }
   .tag { display:inline-block; background:#21262d; color:#bc8cff; border-radius:20px; padding:0.15rem 0.7rem; font-size:0.72rem; margin-top:0.5rem; }
+  .about p { color:#c9d1d9; max-width:760px; margin-bottom:0.9rem; }
+  .about strong { color:#e6edf3; }
   .ad-slot { background:#161b22; border:1px dashed #30363d; border-radius:10px; padding:1rem; text-align:center; color:#8b949e; font-size:0.8rem; margin:2rem 0; }
+  .stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:1rem; margin-top:1.5rem; text-align:center; }
+  .stat { background:#161b22; border:1px solid #30363d; border-radius:10px; padding:1rem; }
+  .stat b { display:block; font-size:1.6rem; color:#58a6ff; }
+  .stat span { color:#8b949e; font-size:0.8rem; }
   footer { text-align:center; color:#8b949e; font-size:0.85rem; padding:2rem 0; border-top:1px solid #21262d; }
+  footer a { color:#58a6ff; text-decoration:none; }
+  @media (max-width:600px){ header h1{font-size:2rem;} }
 </style>
 </head>
 <body>
+<nav><div class="inner">
+  <span class="brand">🚀 GCM Hub</span>
+  <a href="#websites">Websites</a>
+  <a href="#books">Books</a>
+  <a href="#music">Music</a>
+  <a href="#about">About</a>
+  <a href="https://ko-fi.com/gabmwiha">Support</a>
+</div></nav>
+
 <div class="wrap">
   <header>
     <h1>Gabriel Chege Mwihaki</h1>
-    <p>Rescue developer, author & composer from Juja, Kenya. I revive abandoned software and build books, music, and web products that earn.</p>
-    <a class="cta" href="https://ko-fi.com/gabmwiha">☕ Support My Work on Ko-fi</a>
+    <p>Rescue developer, author &amp; composer from Juja, Kenya. I revive abandoned software and build books, music, and web products that earn.</p>
+    <div class="cta-row">
+      <a class="cta" href="https://ko-fi.com/gabmwiha">☕ Support My Work on Ko-fi</a>
+      <a class="cta ghost" href="https://github.com/Gabmwiha">GitHub Projects →</a>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><b>6+</b><span>Live web products</span></div>
+      <div class="stat"><b>4</b><span>Published books</span></div>
+      <div class="stat"><b>6</b><span>Original compositions</span></div>
+      <div class="stat"><b>3</b><span>Languages</span></div>
+    </div>
   </header>
 
   <section id="websites">
-    <h2>🌐 Live Websites & Blogs</h2>
+    <h2>🌐 Live Websites &amp; Blogs</h2>
     <div class="grid">
-      <div class="card"><h3>🤖 ZooData</h3><a href="https://zoodata.ai/en">zoodata.ai</a><p>AI agent data layer & e-commerce intelligence.</p><span class="tag">AI</span></div>
-      <div class="card"><h3>🚀 Apex Ventures</h3><a href="https://apexventures.io">apexventures.io</a><p>Web & AI software, AdSense integrated.</p><span class="tag">SaaS</span></div>
-      <div class="card"><h3>✍️ Gabriel Chege Blog</h3><a href="https://gabrielchege.wordpress.com">gabrielchege.wordpress.com</a><p>Personal writing & lessons learned.</p><span class="tag">Blog</span></div>
+      <div class="card"><h3>🤖 ZooData</h3><a href="https://zoodata.ai/en">zoodata.ai</a><p>AI agent data layer &amp; e-commerce intelligence.</p><span class="tag">AI</span></div>
+      <div class="card"><h3>🚀 Apex Ventures</h3><a href="https://apexventures.io">apexventures.io</a><p>Web &amp; AI software, AdSense integrated.</p><span class="tag">SaaS</span></div>
+      <div class="card"><h3>✍️ Gabriel Chege Blog</h3><a href="https://gabrielchege.wordpress.com">gabrielchege.wordpress.com</a><p>Personal writing &amp; lessons learned.</p><span class="tag">Blog</span></div>
       <div class="card"><h3>💵 Paid by Dollars</h3><a href="https://paidbydollars.wordpress.com">paidbydollars.wordpress.com</a><p>Online earning experiments, documented honestly.</p><span class="tag">Income</span></div>
       <div class="card"><h3>⛏️ Gabridama's Mining</h3><a href="https://sites.google.com/view/gabridamas-mining">Google Sites</a><p>Mining platform with Pesapal payments.</p><span class="tag">Pesapal</span></div>
-      <div class="card"><h3>👤 Talent Profile</h3><a href="https://himalayas.app/talent/countries/kenya/technical-specifications">Himalayas</a><p>Technical Content Writer & QA Engineer.</p><span class="tag">Hire Me</span></div>
+      <div class="card"><h3>👤 Talent Profile</h3><a href="https://himalayas.app/talent/countries/kenya/technical-specifications">Himalayas</a><p>Technical Content Writer &amp; QA Engineer.</p><span class="tag">Hire Me</span></div>
     </div>
   </section>
 
@@ -66,16 +108,23 @@
 
   <section id="music">
     <h2>🎵 Original Music</h2>
-    <p style="color:#8b949e">Worship compositions in Swahili, Kikuyu & English — <em>Wimbo wa Sifa Rahisi, Wimbo wa Amani na Tumaini, Wimbo wa Kujisalimisha, Wimbo wa Kutukuka Kwake, Ninajisalimisha Kwako, Tutainuka.</em></p>
+    <p style="color:#8b949e">Worship compositions in Swahili, Kikuyu &amp; English — <em>Wimbo wa Sifa Rahisi, Wimbo wa Amani na Tumaini, Wimbo wa Kujisalimisha, Wimbo wa Kutukuka Kwake, Ninajisalimisha Kwako, Tutainuka.</em></p>
+  </section>
+
+  <section id="about" class="about">
+    <h2>👋 About Gabriel</h2>
+    <p>I'm a self-driven builder based in <strong>Juja, Kiambu County, Kenya</strong>. My specialty is <strong>software rescue</strong> — finding abandoned open-source projects, repairing them, and giving them a second life. When I'm not reviving code, I write books about courage and starting over, and compose worship music in Swahili, Kikuyu and English.</p>
+    <p>This hub is my single home for everything I build: <strong>live products, published books, original music, and domain assets</strong>. Every project here is documented openly — what worked, what didn't, and what I learned — because honest building beats hype every time.</p>
+    <p>Want to collaborate, hire me for technical writing or QA work, or support the mission? The Ko-fi button above is the fastest way to say hello.</p>
   </section>
 
   <section id="domains">
     <h2>🌍 Domain Assets</h2>
-    <p style="color:#8b949e">Premium domains traded on Sedo, Flippa & Namedesk — including acme.ai explorations and a .link domain. Inquiries welcome.</p>
+    <p style="color:#8b949e">Premium domains traded on Sedo, Flippa &amp; Namedesk — including acme.ai explorations and a .link domain. Inquiries welcome.</p>
   </section>
 
   <footer>
-    <p>© 2027 Gabriel Chege Mwihaki • <a href="https://ko-fi.com/gabmwiha" style="color:#58a6ff">Ko-fi</a> • <a href="https://github.com/Gabmwiha" style="color:#58a6ff">GitHub</a></p>
+    <p>© 2027 Gabriel Chege Mwihaki • <a href="https://ko-fi.com/gabmwiha">Ko-fi</a> • <a href="https://github.com/Gabmwiha">GitHub</a></p>
   </footer>
 </div>
 </body>
