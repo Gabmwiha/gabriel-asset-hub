@@ -180,7 +180,7 @@ function editAgain(){
   document.getElementById('builder').style.display='block';
 }
 /* --- Fixed details: prefilled for gabriel chege mwihaki, auto-saved on device --- */
-const DEFAULTS={fromName:'Gabriel Chege Mwihaki',fromContact:'0794511456',notes:'Payment via M-Pesa 0794511456 · Due in 14 days'};
+const DEFAULTS={fromName:'Gabriel Chege Mwihaki',fromContact:'gabrielchege5@gmail.com · 0794511456',notes:'Payment via M-Pesa 0794511456 · Due in 14 days'};
 function loadDetails(){
   let saved={};
   try{saved=JSON.parse(localStorage.getItem('invoicesnap_details')||'{}')}catch(e){}
