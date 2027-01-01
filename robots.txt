@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://gabmwiha.github.io/gabriel-asset-hub/sitemap.xml
+# rebuild trigger 2027-01-01
