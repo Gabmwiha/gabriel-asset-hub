@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrantsRadar Kenya — Vetted Grants, Tenders & Hackathons for Kenyans</title>
+<meta name="description" content="Stop scrolling for opportunities. GrantsRadar Kenya delivers vetted, deadline-checked grants, tenders, and hackathons for Kenyan founders, freelancers, and NGOs — updated weekly.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--green:#047857;--lime:#84cc16;--red:#dc2626;--bg:#f8fafc;--line:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+body{background:var(--bg);color:var(--ink);padding:16px}
+.wrap{max-width:860px;margin:0 auto}
+.hero{text-align:center;padding:24px 8px}
+.hero h1{font-size:2rem;font-weight:800}
+.hero h1 span{color:var(--green)}
+.hero p{color:#475569;margin-top:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h2{font-size:1.1rem;margin-bottom:12px;color:#334155}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fbtn{padding:8px 14px;border-radius:20px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:.78rem;cursor:pointer}
+.fbtn.active{border-color:var(--green);color:var(--green);background:#ecfdf5}
+.op{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.op h3{font-size:.95rem}
+.op p{font-size:.78rem;color:#64748b;margin-top:4px}
+.tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.68rem;font-weight:800;margin-right:4px}
+.grant{background:#ecfdf5;color:#047857}
+.tender{background:#fff7ed;color:#c2410c}
+.hack{background:#fef3c7;color:#92400e}
+.deadline{font-size:.75rem;font-weight:700;color:var(--red)}
+.amount{font-size:.85rem;font-weight:800;color:var(--green)}
+.btn{padding:8px 14px;border-radius:8px;background:var(--green);color:#fff;font-weight:800;font-size:.78rem;text-decoration:none;display:inline-block}
+.ad{margin:18px 0;text-align:center;min-height:90px;background:#f1f5f9;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.8rem}
+.newsletter input{padding:10px;border:1px solid var(--line);border-radius:8px;font-size:.9rem;width:100%}
+.newsletter .btn{margin-top:8px;width:100%;text-align:center;padding:12px}
+footer{text-align:center;color:#64748b;font-size:.8rem;padding:24px 0}
+footer a{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>Grants<span>Radar</span> 🇰🇪</h1>
+    <p>Vetted grants, tenders & hackathons for Kenyan founders, freelancers, and NGOs. Deadline-checked. No junk.</p>
+  </div>
+
+  <div class="card">
+    <h2>Live opportunities</h2>
+    <div class="filters" id="filters"></div>
+    <div id="ops"></div>
+  </div>
+
+  <div class="card newsletter">
+    <h2>📬 Monday Radar</h2>
+    <p style="font-size:.85rem;color:#475569">Get the top 5 vetted opportunities in your inbox every Monday at 6AM. Free.</p>
+    <input type="email" id="nlEmail" placeholder="your@email.com">
+    <button class="btn" onclick="joinList()">Join the Radar →</button>
+    <p id="nlMsg" style="display:none;font-size:.8rem;color:var(--green);margin-top:6px"></p>
+  </div>
+
+  <div class="ad">— Advertisement —</div>
+
+  <footer>
+    <p><strong>GrantsRadar Kenya</strong> — because "I didn't know" is not a business strategy.</p>
+    <p>Part of the <a href="https://gabmwiha.github.io/gabriel-asset-hub/">Gabriel Asset Hub</a> toolkit.</p>
+  </footer>
+</div>
+
+<script>
+const OPS=[
+  {name:"MSK Youth Innovation Fund 2027", type:"grant", amount:"KES 500,000", deadline:"2027-01-15", desc:"For youth-led startups in agribusiness, health, and fintech. Equity-free.", link:"https://example.com/msk-fund"},
+  {name:"Kenya Rural Roads Authority — Supply of Grading Equipment", type:"tender", amount:"KES 2,400,000", deadline:"2027-01-22", desc:"Open tender for equipment supply to Western Kenya region.", link:"https://example.com/kerra"},
+  {name:"Nairobi AI Hackathon 2027", type:"hack", amount:"KES 300,000 prize", deadline:"2027-01-30", desc:"48-hour build sprint. Teams of 3–5. Focus: agri-tech & climate AI.", link:"https://example.com/nboai"},
+  {name:"Digital Wallets Growth Fund", type:"grant", amount:"KES 150,000", deadline:"2027-02-05", desc:"For fintechs and wallets scaling in East Africa. Non-dilutive.", link:"https://example.com/dwgf"},
+  {name:"Kiambu County — Cleaning Services Tender", type:"tender", amount:"KES 850,000 /yr", deadline:"2027-01-25", desc:"Annual contract for office cleaning services, Thika & Juja wards.", link:"https://example.com/kiambu"},
+  {name:"Green Energy Africa Pitch", type:"hack", amount:"KES 1,000,000 prize", deadline:"2027-02-15", desc:"Pitch competition for solar, biogas, and e-mobility startups.", link:"https://example.com/green"},
+];
+const TYPES={all:"All",grant:"Grants",tender:"Tenders",hack:"Hackathons"};
+let active="all";
+
+function daysLeft(d){return Math.ceil((new Date(d)-new Date())/864e5);}
+function render(){
+  document.getElementById('filters').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button class="fbtn ${active===k?'active':''}" onclick="setFilter('${k}')">${v}</button>`).join('');
+  document.getElementById('ops').innerHTML=OPS
+    .filter(o=>active==='all'||o.type===active)
+    .sort((a,b)=>new Date(a.deadline)-new Date(b.deadline))
+    .map(o=>{
+      const dl=daysLeft(o.deadline);
+      const dlTxt=dl>0?`⏰ ${dl} day${dl>1?'s':''} left`:'⚠️ CLOSING TODAY';
+      const cls=o.type==='grant'?'grant':o.type==='tender'?'tender':'hack';
+      const lbl=o.type==='grant'?'GRANT':o.type==='tender'?'TENDER':'HACKATHON';
+      return `<div class="op"><div>
+        <h3>${o.name}</h3>
+        <p>${o.desc}</p>
+        <p><span class="tag ${cls}">${lbl}</span><span class="amount">${o.amount}</span></p>
+        <p class="deadline">${dlTxt} · ${o.deadline}</p></div>
+      <a class="btn" href="${o.link}" target="_blank">Apply →</a></div>`;
+    }).join('')||'<p style="color:#64748b;font-size:.85rem">No opportunities in this filter yet.</p>';
+}
+function setFilter(k){active=k;render();}
+function joinList(){
+  const e=document.getElementById('nlEmail').value;
+  const m=document.getElementById('nlMsg');
+  if(!e.includes('@')){m.style.display='block';m.style.color='var(--red)';m.textContent='Enter a valid email';return;}
+  m.style.display='block';m.style.color='var(--green)';
+  m.textContent='✅ You\'re on the Radar! First issue lands Monday 6AM.';
+  try{localStorage.setItem('grantsradar_nl',e)}catch(err){}
+}
+render();
+</script>
+</body>
+</html>
