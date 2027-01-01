@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recovered Money Wallet — Hold What You've Claimed</title>
+<meta name="description" content="A private, offline wallet for money you've recovered from UFAA — track claims from hunt to payout, keep a running KSh balance, and send it to the owner. Free forever.">
+<style>
+  :root{--green:#0a7d33;--gold:#f0b429;--dark:#0d1b0f;--paper:#f7f9f4}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--paper);color:var(--dark);min-height:100vh}
+  header{background:var(--dark);color:#fff;padding:2rem 1rem;text-align:center}
+  header h1{font-size:1.7rem}
+  header p{opacity:.75;margin-top:.4rem;font-size:.9rem}
+  main{max-width:680px;margin:0 auto;padding:1.5rem 1rem 3rem}
+  .balance{background:var(--green);color:#fff;border-radius:16px;padding:1.6rem;text-align:center;margin-bottom:1.2rem}
+  .balance .ksh{font-size:2.2rem;font-weight:800;letter-spacing:.5px}
+  .balance small{display:block;opacity:.8;margin-top:.4rem}
+  .stats{display:flex;gap:.6rem;margin-bottom:1.2rem}
+  .stat{flex:1;background:#fff;border:1px solid #e3e8e0;border-radius:12px;padding:.8rem;text-align:center}
+  .stat b{font-size:1.3rem;color:var(--green)}
+  .stat span{display:block;font-size:.75rem;color:#667;margin-top:.2rem}
+  form{background:#fff;border:1px solid #e3e8e0;border-radius:14px;padding:1.1rem;margin-bottom:1.4rem}
+  form h2{font-size:1.05rem;margin-bottom:.8rem;color:var(--green)}
+  label{display:block;font-size:.8rem;font-weight:600;margin:.6rem 0 .25rem}
+  input,select{width:100%;padding:.65rem;border:1px solid #ccd5cc;border-radius:9px;font-size:.95rem}
+  button{background:var(--gold);border:none;color:var(--dark);font-weight:700;padding:.75rem 1.4rem;border-radius:10px;margin-top:.9rem;cursor:pointer;width:100%;font-size:1rem}
+  button:hover{filter:brightness(1.05)}
+  .entry{background:#fff;border:1px solid #e3e8e0;border-left:5px solid var(--gold);border-radius:12px;padding:.9rem 1rem;margin-bottom:.7rem}
+  .entry h3{font-size:1rem}
+  .entry .meta{font-size:.82rem;color:#667;margin-top:.3rem}
+  .entry .amt{font-weight:800;color:var(--green);font-size:1.05rem;margin-top:.35rem}
+  .badge{display:inline-block;font-size:.68rem;font-weight:700;padding:.15rem .55rem;border-radius:999px;margin-left:.4rem;vertical-align:middle}
+  .b-hunt{background:#fde9c8;color:#8a5a00}
+  .b-file{background:#dbe9ff;color:#1c4a8a}
+  .b-ok{background:#d9f2e0;color:#0a7d33}
+  .b-paid{background:#c9ecd4;color:#075c26}
+  .entry select{width:auto;font-size:.75rem;padding:.3rem;margin-top:.5rem}
+  .del{background:none;border:none;color:#c0392b;font-size:.75rem;margin-top:.5rem;padding:0;width:auto;display:block}
+  .empty{text-align:center;color:#788;padding:2rem 0;font-size:.9rem}
+  .note{font-size:.78rem;color:#788;text-align:center;margin-top:1.2rem;line-height:1.5}
+  footer{text-align:center;font-size:.8rem;color:#667;padding:1rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔐 Recovered Money Wallet</h1>
+  <p>Every shilling you hunt, claim and receive — in one private place.</p>
+</header>
+<main>
+  <div class="balance">
+    <div class="ksh" id="totalKsh">KSh 0</div>
+    <small>Received so far · stays on this device only</small>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="statHunt">0</b><span>Hunting</span></div>
+    <div class="stat"><b id="statFiled">0</b><span>Filed</span></div>
+    <div class="stat"><b id="statOk">0</b><span>Approved</span></div>
+  </div>
+  <form id="entryForm">
+    <h2>➕ Add an asset</h2>
+    <label for="owner">Owner / family name</label>
+    <input id="owner" placeholder="e.g. J. Mwihaki" required>
+    <label for="type">Asset type</label>
+    <select id="type">
+      <option>Bank account</option>
+      <option>Unclaimed dividends</option>
+      <option>Pension</option>
+      <option>Insurance payout</option>
+      <option>Utility deposit</option>
+      <option>Deceased estate</option>
+      <option>Other</option>
+    </select>
+    <label for="amount">Estimated amount (KSh)</label>
+    <input id="amount" type="number" min="0" step="1" placeholder="e.g. 50000" required>
+    <button type="submit">Add to wallet</button>
+  </form>
+  <div id="list"></div>
+  <p class="note">Entries never leave this device — no account, no server. Money moves only through the official UFAA process, and payouts land in a bank or M-Pesa account. Once received, it's yours to send wherever the owner says. 🇰🇪</p>
+</main>
+<footer>Recovered Money Wallet · Built by Gabriel Chege · Powered by @Jones 17</footer>
+<script>
+const KEY='rwm_entries_v1';
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){entries=[]}
+const STATUSES=[['hunt','HUNTING','b-hunt'],['file','FILED','b-file'],['ok','APPROVED','b-ok'],['paid','RECEIVED','b-paid']];
+const fmt=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
+function save(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function render(){
+  const list=document.getElementById('list');
+  const total=entries.filter(e=>e.status==='paid').reduce((s,e)=>s+Number(e.amount),0);
+  document.getElementById('totalKsh').textContent=fmt(total);
+  const c=s=>entries.filter(e=>e.status===s).length;
+  document.getElementById('statHunt').textContent=c('hunt');
+  document.getElementById('statFiled').textContent=c('file');
+  document.getElementById('statOk').textContent=c('ok');
+  if(!entries.length){list.innerHTML='<p class="empty">No assets yet. Hunt one with the Oldest Asset Finder, then add it here. 🕰️</p>';return}
+  list.innerHTML='';
+  entries.forEach((e,i)=>{
+    const st=STATUSES.find(s=>s[0]===e.status)||STATUSES[0];
+    const d=document.createElement('div');d.className='entry';
+    d.innerHTML='<h3>'+esc(e.owner)+'<span class="badge '+st[2]+'">'+st[1]+'</span></h3>'+
+      '<div class="meta">'+esc(e.type)+' · added '+new Date(e.added).toLocaleDateString('en-KE')+'</div>'+
+      '<div class="amt">'+fmt(e.amount)+(e.status==='paid'?' · in wallet':'')+'</div>';
+    const sel=document.createElement('select');
+    STATUSES.forEach(s=>{const o=document.createElement('option');o.value=s[0];o.textContent=s[1];if(s[0]===e.status)o.selected=true;sel.appendChild(o)});
+    sel.onchange=()=>{e.status=sel.value;save();render()};
+    const del=document.createElement('button');del.className='del';del.textContent='Remove';
+    del.onclick=()=>{if(confirm('Remove this asset from the wallet?')){entries.splice(i,1);save();render()}};
+    d.appendChild(sel);d.appendChild(del);list.appendChild(d);
+  });
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('entryForm').onsubmit=ev=>{
+  ev.preventDefault();
+  entries.push({owner:document.getElementById('owner').value.trim(),type:document.getElementById('type').value,amount:document.getElementById('amount').value,status:'hunt',added:Date.now()});
+  save();render();ev.target.reset();
+};
+render();
+</script>
+</body>
+</html>
