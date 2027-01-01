@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediFind Kenya — Emergency Health Help Finder</title>
+<meta name="description" content="Instantly find Kenya emergency hotlines, poison control, mental health crisis lines and major public hospitals by county. Works offline, 100% free.">
+<style>
+:root{--red:#c0392b;--dark:#1a1a1a;--paper:#faf7f5;--green:#0a7d33}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--paper);color:var(--dark);min-height:100vh}
+header{background:var(--red);color:#fff;padding:2rem 1rem;text-align:center}
+header h1{font-size:1.8rem}header p{opacity:.92;margin-top:.4rem;font-size:.95rem}
+main{max-width:680px;margin:0 auto;padding:1.4rem 1rem 3rem}
+.alert{background:#fff3f0;border-left:4px solid var(--red);padding:.8rem 1rem;border-radius:8px;font-size:.9rem;margin-bottom:1.4rem}
+h2{font-size:1.15rem;color:var(--red);margin:1.6rem 0 .7rem}
+.hotline{display:flex;align-items:center;gap:.9rem;background:#fff;border:1px solid #eadfdc;border-radius:12px;padding:.9rem 1rem;margin-bottom:.7rem;text-decoration:none;color:inherit;box-shadow:0 1px 5px rgba(0,0,0,.04)}
+.hotline .icon{font-size:1.6rem}
+.hotline .info{flex:1}
+.hotline .name{font-weight:700}
+.hotline .desc{font-size:.83rem;color:#666;margin-top:.15rem}
+.call{background:var(--red);color:#fff;font-weight:700;padding:.45rem .9rem;border-radius:8px;text-decoration:none;font-size:.85rem;white-space:nowrap}
+input,select{width:100%;padding:.75rem 1rem;border:1px solid #d9d2cf;border-radius:10px;font-size:1rem;margin-bottom:.6rem;background:#fff}
+.hosp{background:#fff;border:1px solid #e5e0dd;border-radius:12px;padding:1rem;margin-bottom:.7rem}
+.hosp h3{font-size:1rem;color:var(--green)}
+.hosp p{font-size:.85rem;color:#555;margin-top:.3rem}
+.hosp .tagline{display:inline-block;background:#e8f5ec;color:var(--green);font-size:.72rem;font-weight:700;padding:.15rem .55rem;border-radius:999px;margin-top:.4rem}
+.hidden{display:none}
+footer{text-align:center;font-size:.8rem;color:#667;padding:1rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚑 MediFind Kenya</h1>
+  <p>Emergency health help, one tap away — hotlines, crisis lines & hospitals near you.</p>
+</header>
+<main>
+  <div class="alert">⚠️ <strong>In a life-threatening emergency, call <a href="tel:999" style="color:var(--red)">999</a> or <a href="tel:112" style="color:var(--red)">112</a> immediately.</strong> This page works offline once loaded — save it to your home screen.</div>
+
+  <h2>📞 National Emergency & Crisis Hotlines</h2>
+  <div id="hotlines"></div>
+
+  <h2>🏥 Find a Major Public Hospital</h2>
+  <input id="search" type="text" placeholder="Search county or hospital name (e.g. Kiambu, Kenyatta)...">
+  <select id="level">
+    <option value="">All levels</option>
+    <option value="National Referral">National Referral</option>
+    <option value="Level 5">Level 5 (Regional)</option>
+    <option value="Level 6">Level 6</option>
+  </select>
+  <div id="hospitals"></div>
+</main>
+<footer>MediFind Kenya · Part of <strong>Free Tools Hub</strong> · Built by Gabriel Chege · Powered by @Jones 17</footer>
+
+<script>
+const hotlines=[
+ {i:"🚓",n:"Police Emergency — 999 / 112",d:"National emergency line for ambulance & police dispatch",t:"999"},
+ {i:"🩺",n:"Kenya Red Cross — 1199",d:"24hr ambulance & disaster response",t:"1199"},
+ {i:"☠️",n:"Kenya Poison Control (KEMRI) — 0800 723 353",d:"Free hotline for poisoning & drug overdose emergencies",t:"0800723353"},
+ {i:"🧠",n:"Befrienders Kenya — 0722 178 177",d:"Suicide prevention & emotional support, 24 hours",t:"0722178177"},
+ {i:"💬",n:"Mental Health Helpline — 1199 (Red Cross)",d:"Crisis counselling and referral",t:"1199"},
+ {i:"👩",n:"GBV Toll-Free Line — 1195",d:"Gender-based violence rescue & support",t:"1195"},
+ {i:"👶",n:"Childline Kenya — 116",d:"Free helpline for children in distress",t:"116"},
+ {i:"🦟",n:"Ministry of Health Hotline — 719",d:"Disease outbreaks & public health information",t:"719"}
+];
+const hl=document.getElementById("hotlines");
+hotlines.forEach(h=>{
+ const a=document.createElement("div");a.className="hotline";
+ a.innerHTML=`<span class="icon">${h.i}</span><div class="info"><div class="name">${h.n}</div><div class="desc">${h.d}</div></div><a class="call" href="tel:${h.t}">CALL</a>`;
+ hl.appendChild(a);
+});
+
+const hospitals=[
+ {n:"Kenyatta National Hospital",c:"Nairobi",l:"National Referral",d:"Largest public referral hospital in East Africa. P.O. Box 20723, Nairobi. Main line: 020 2726300"},
+ {n:"Kenyatta University Teaching, Referral & Referral Hospital (KUTRRH)",c:"Kiambu (Kahawa Wendani)",l:"National Referral",d:"Full-service national referral hospital on Thika Road superhighway"},
+ {n:"Moi Teaching & Referral Hospital",c:"Uasin Gishu (Eldoret)",l:"National Referral",d:"Major referral hospital serving western Kenya. Tel: 053 2033 471/2/3"},
+ {n:"Mathari National Teaching & Referral Hospital",c:"Nairobi",l:"National Referral",d:"Kenya's national psychiatric and mental health referral hospital"},
+ {n:"Nyeri County Referral Hospital",c:"Nyeri",l:"Level 5",d:"Level 5 referral hospital for Central Kenya"},
+ {n:"Thika Level 5 Hospital",c:"Kiambu (Thika)",l:"Level 5",d:"Major regional hospital serving Mt Kenya region"},
+ {n:"Nakuru Level 5 Hospital",c:"Nakuru",l:"Level 5",d:"Level 5 referral hospital for the Rift Valley"},
+ {n:"Coast General Teaching & Referral Hospital",c:"Mombasa",l:"Level 5",d:"Main referral hospital for the Coast region"},
+ {n:"Kisumu County Referral Hospital (Jaramogi Oginga Odinga)",c:"Kisumu",l:"Level 5",d:"Level 5 referral hospital serving Nyanza region"},
+ {n:"Machakos Level 5 Hospital",c:"Machakos",l:"Level 5",d:"Level 5 referral hospital for Lower Eastern"},
+ {n:"Meru Teaching & Referral Hospital",c:"Meru",l:"Level 5",d:"Level 5 referral hospital for Eastern region"},
+ {n:"Kakamega County Referral Hospital",c:"Kakamega",l:"Level 5",d:"Level 5 referral hospital serving Western Kenya"},
+ {n:"Garissa County Referral Hospital",c:"Garissa",l:"Level 5",d:"Main referral hospital for North Eastern Kenya"},
+ {n:"Kilifi County Referral Hospital",c:"Kilifi",l:"Level 5",d:"Level 5 referral hospital on the Kenyan coast"},
+ {n:"Kiambu Level 5 Hospital",c:"Kiambu",l:"Level 5",d:"Level 5 hospital serving greater Kiambu county"}
+];
+const hs=document.getElementById("hospitals");
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const lv=document.getElementById("level").value;
+ hs.innerHTML="";
+ hospitals.filter(h=>(h.n+h.c).toLowerCase().includes(q)&&(!lv||h.l===lv)).forEach(h=>{
+  const d=document.createElement("div");d.className="hosp";
+  d.innerHTML=`<h3>${h.n}</h3><p>${h.d}</p><span class="tagline">${h.c} · ${h.l}</span>`;
+  hs.appendChild(d);
+ });
+ if(!hs.innerHTML)hs.innerHTML='<div class="hosp"><p>No match — try a county name like "Nairobi" or "Kisumu".</p></div>';
+}
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("level").addEventListener("change",render);
+render();
+</script>
+</body>
+</html>
