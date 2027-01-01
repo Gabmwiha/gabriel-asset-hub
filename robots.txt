@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gabmwiha.github.io/gabriel-asset-hub/sitemap.xml
