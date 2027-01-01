@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoneyMarket Gadgets — Kenya MMF Returns Calculator</title>
+<meta name="description" content="Free Kenyan money market fund (MMF) calculator: compare top fund managers' net yields, project your savings growth with monthly top-ups, and beat the bank. 100% free.">
+<style>
+:root{--green:#0a7d33;--gold:#f0b429;--dark:#0d1b0f;--paper:#f7f9f4}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--paper);color:var(--dark);min-height:100vh}
+header{background:var(--dark);color:#fff;padding:2rem 1rem;text-align:center}
+header h1{font-size:1.7rem}header p{opacity:.85;margin-top:.4rem;font-size:.95rem}
+main{max-width:680px;margin:0 auto;padding:1.4rem 1rem 3rem}
+.card{background:#fff;border:1px solid #e3e8e0;border-radius:14px;padding:1.2rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+label{display:block;font-size:.85rem;font-weight:700;margin:.6rem 0 .25rem}
+input,select{width:100%;padding:.7rem .9rem;border:1px solid #d9d2cf;border-radius:10px;font-size:1rem}
+.row{display:flex;gap:.7rem}.row>div{flex:1}
+.btn{width:100%;background:var(--green);color:#fff;border:none;font-size:1.05rem;font-weight:700;padding:.85rem;border-radius:10px;margin-top:1rem;cursor:pointer}
+.result{display:none;margin-top:1rem}
+.big{font-size:1.6rem;font-weight:800;color:var(--green)}
+.sub{font-size:.85rem;color:#555;margin-top:.2rem}
+table{width:100%;border-collapse:collapse;margin-top:.8rem;font-size:.88rem}
+th{text-align:left;background:var(--dark);color:#fff;padding:.5rem .6rem}
+td{padding:.5rem .6rem;border-bottom:1px solid #eee}
+tr.best td{background:#e8f5ec;font-weight:700}
+.note{font-size:.78rem;color:#667;margin-top:.8rem;line-height:1.5}
+h2{font-size:1.05rem;margin-bottom:.4rem}
+footer{text-align:center;font-size:.8rem;color:#667;padding:1rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>📈 MoneyMarket Gadgets</h1>
+  <p>Project your money market fund growth & compare top Kenyan MMF yields — free, instant, private.</p>
+</header>
+<main>
+
+  <div class="card">
+    <h2>🧮 MMF Growth Projector</h2>
+    <div class="row">
+      <div><label>Starting amount (KES)</label><input id="principal" type="number" value="50000" min="0"></div>
+      <div><label>Monthly top-up (KES)</label><input id="monthly" type="number" value="5000" min="0"></div>
+    </div>
+    <div class="row">
+      <div><label>Net yield p.a. (%)</label><input id="rate" type="number" value="13.5" step="0.1" min="0"></div>
+      <div><label>Years</label><input id="years" type="number" value="3" min="1" max="40"></div>
+    </div>
+    <button class="btn" onclick="calc()">Project My Growth 💰</button>
+    <div class="result" id="result">
+      <div class="big" id="final"></div>
+      <div class="sub" id="earned"></div>
+      <table id="tbl"></table>
+    </div>
+    <div class="note">Assumes interest compounded monthly and top-ups at the end of each month. Net yield = gross return after fund fees. Actual yields vary month to month.</div>
+  </div>
+
+  <div class="card">
+    <h2>🏆 Compare Top Kenyan MMFs (indicative net yields)</h2>
+    <p class="sub" style="margin-bottom:.5rem">Edit a rate to match the fund manager's latest fact sheet.</p>
+    <table id="cmp"></table>
+    <button class="btn" style="background:var(--gold);color:var(--dark)" onclick="calc()">Recalculate With Selected Rate</button>
+  </div>
+
+  <div class="card">
+    <h2>🏦 MMF vs Bank Savings</h2>
+    <div class="result" style="display:block">
+      <table id="vs"></table>
+    </div>
+  </div>
+
+</main>
+<footer>MoneyMarket Gadgets · Part of Free Tools Hub · Built by Gabriel Chege · Powered by @Jones 17</footer>
+
+<script>
+const funds=[
+ {n:"Etica Capital Money Market Fund",r:14.2},
+ {n:"CIC MMF",r:13.4},
+ {n:"Cytonn MMF",r:13.8},
+ {n:"Britam Imara MMF",r:13.1},
+ {n:"Zimele MMF",r:12.9},
+ {n:"ICEA Lion MMF",r:13.0},
+ {n:"Sanlam MMF",r:13.2},
+ {n:"Nabo Capital MMF",r:13.6}
+];
+const fmt=v=>Math.round(v).toLocaleString("en-KE");
+
+// comparison table
+function buildCmp(){
+ const t=document.getElementById("cmp");
+ let h="<tr><th>Fund</th><th>Net Yield %</th></tr>";
+ funds.forEach((f,i)=>{
+  h+=`<tr class="${f.r===Math.max(...funds.map(x=>x.r))?'best':''}"><td>${f.n}</td><td><input type="number" step="0.1" value="${f.r}" style="width:80px;padding:.25rem .4rem" onchange="funds[${i}].r=parseFloat(this.value)||0;buildCmp()"></td></tr>`;
+ });
+ t.innerHTML=h;
+}
+
+function calc(){
+ const p=parseFloat(document.getElementById("principal").value)||0;
+ const m=parseFloat(document.getElementById("monthly").value)||0;
+ const r=parseFloat(document.getElementById("rate").value)/100/12;
+ const yrs=Math.max(1,parseInt(document.getElementById("years").value)||1);
+ let bal=p,contrib=p;
+ const rows=[];
+ for(let y=1;y<=yrs;y++){
+  for(let mo=0;mo<12;mo++){bal=bal*(1+r)+m;contrib+=m;}
+  rows.push({y,bal,contrib});
+ }
+ const last=rows[rows.length-1];
+ document.getElementById("result").style.display="block";
+ document.getElementById("final").textContent="KES "+fmt(last.bal);
+ document.getElementById("earned").textContent=`You invest KES ${fmt(last.contrib)} — interest earned: KES ${fmt(last.bal-last.contrib)} over ${yrs} year${yrs>1?"s":""}`;
+ let h="<tr><th>Year</th><th>Total Invested</th><th>Balance</th><th>Interest Earned</th></tr>";
+ rows.forEach(rw=>{h+=`<tr><td>${rw.y}</td><td>${fmt(rw.contrib)}</td><td><strong>${fmt(rw.bal)}</strong></td><td>${fmt(rw.bal-rw.contrib)}</td></tr>`});
+ document.getElementById("tbl").innerHTML=h;
+
+ // vs bank
+ const bankR=0.03/12;
+ let bb=p;
+ for(let i=0;i<yrs*12;i++)bb=bb*(1+bankR)+m;
+ document.getElementById("vs").innerHTML=
+  `<tr><th>Option</th><th>Value After ${yrs} Yr(s)</th></tr>
+   <tr class="best"><td>Money Market Fund @ ${(parseFloat(document.getElementById("rate").value)||0)}% net</td><td>KES ${fmt(last.bal)}</td></tr>
+   <tr><td>Bank savings @ 3% p.a.</td><td>KES ${fmt(bb)}</td></tr>
+   <tr><td>Difference (what the bank cost you)</td><td><strong>KES ${fmt(last.bal-bb)}</strong></td></tr>`;
+}
+
+// click a fund row to load its rate
+document.getElementById("cmp").addEventListener("dblclick",e=>{
+ const tr=e.target.closest("tr");if(!tr||!tr.rowIndex)return;
+ const f=funds[tr.rowIndex-1];if(!f)return;
+ document.getElementById("rate").value=f.r;calc();
+});
+
+buildCmp();calc();
+</script>
+</body>
+</html>
