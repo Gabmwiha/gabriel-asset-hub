@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrantsRadar Kenya — Find Free Money You Qualify For</title>
+<meta name="description" content="GrantsRadar Kenya: a free 3-step wizard that matches you with Kenyan grants, tenders, bursaries and startup funds you may qualify for — and shows the official application path.">
+<style>
+  :root{--green:#0a7d33;--gold:#f0b429;--dark:#0d1b0f;--paper:#f7f9f4}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--paper);color:var(--dark);min-height:100vh}
+  header{background:var(--green);color:#fff;padding:2rem 1rem;text-align:center}
+  header h1{font-size:1.9rem}
+  header p{opacity:.9;margin-top:.4rem;font-size:1rem}
+  .badge{display:inline-block;background:var(--gold);color:var(--dark);font-weight:700;font-size:.75rem;padding:.25rem .7rem;border-radius:999px;margin-bottom:.6rem}
+  main{max-width:640px;margin:0 auto;padding:1.5rem 1rem 3rem}
+  .card{background:#fff;border:1px solid #e3e8e0;border-radius:14px;padding:1.4rem;margin-bottom:1.2rem;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .step-tag{color:var(--green);font-weight:700;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+  h2{font-size:1.15rem;margin:.3rem 0 1rem}
+  label{display:flex;align-items:flex-start;gap:.6rem;padding:.6rem;border:1px solid #dfe5dd;border-radius:10px;margin-bottom:.55rem;cursor:pointer;font-size:.95rem}
+  label:hover{border-color:var(--green)}
+  input[type=checkbox]{margin-top:.25rem;accent-color:var(--green);width:1.05rem;height:1.05rem}
+  select,input[type=text]{width:100%;padding:.7rem;border:1px solid #cfd6cd;border-radius:10px;font-size:1rem;margin-bottom:.9rem;background:#fff}
+  .btn{display:block;width:100%;background:var(--green);color:#fff;border:none;padding:.9rem;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:#fff;color:var(--green);border:1.5px solid var(--green);margin-top:.6rem}
+  #result .match{border-left:5px solid var(--gold);padding:.8rem 1rem;margin-bottom:.8rem;background:#fffdf5;border-radius:0 10px 10px 0}
+  .match strong{color:var(--green)}
+  .match .src{font-size:.82rem;color:#555;margin-top:.3rem}
+  .urgency{display:inline-block;font-size:.75rem;font-weight:700;padding:.2rem .6rem;border-radius:999px;margin-bottom:.4rem}
+  .high{background:#fdecea;color:#b71c1c}.med{background:#fff8e1;color:#8d6e00}.low{background:#e8f5e9;color:#1b5e20}
+  footer{text-align:center;font-size:.8rem;color:#667;padding:1rem 1rem 2rem}
+  .safe{background:#e8f5e9;border-radius:10px;padding:.7rem 1rem;font-size:.85rem;color:#1b5e20;margin-top:1rem}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">100% FREE · NO FEES · NO PIN NEEDED</div>
+  <h1>🎯 GrantsRadar Kenya</h1>
+  <p>Find the grants, bursaries, tenders &amp; startup funds you actually qualify for.</p>
+</header>
+<main>
+  <section class="card" id="step1">
+    <div class="step-tag">Step 1 of 3</div>
+    <h2>Who is looking for money?</h2>
+    <label><input type="checkbox" value="youth"> Youth (18–35)</label>
+    <label><input type="checkbox" value="women"> Woman / women-led group</label>
+    <label><input type="checkbox" value="student"> Student (secondary or tertiary)</label>
+    <label><input type="checkbox" value="farmer"> Farmer or agri-business</label>
+    <label><input type="checkbox" value="sme"> Small business / SME owner</label>
+    <label><input type="checkbox" value="pwds"> Person with disability</label>
+    <label><input type="checkbox" value="group"> Registered group / CBO / chama</label>
+    <button class="btn" onclick="next(2)">Continue →</button>
+  </section>
+
+  <section class="card hidden" id="step2">
+    <div class="step-tag">Step 2 of 3</div>
+    <h2>Where are you, and what do you need?</h2>
+    <label>County<br>
+      <select id="county">
+        <option>Kiambu</option><option>Nairobi</option><option>Nakuru</option><option>Mombasa</option>
+        <option>Kisumu</option><option>Machakos</option><option>Uasin Gishu</option><option>Kakamega</option>
+        <option>Other (still matches national funds)</option>
+      </select></label>
+    <label>Money needed for<br>
+      <select id="need">
+        <option>Starting / growing a business</option>
+        <option>School / college fees</option>
+        <option>Farming inputs or equipment</option>
+        <option>Group / community project</option>
+        <option>Innovation or tech idea</option>
+      </select></label>
+    <label>Do you have a registered business or group (C12/C13, PIN)?<br>
+      <select id="reg"><option>Not yet</option><option>Yes</option></select></label>
+    <button class="btn" onclick="next(3)">Run my radar →</button>
+    <button class="btn ghost" onclick="next(1)">← Back</button>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="card">
+      <div class="step-tag">Step 3 of 3 · Your Radar Results</div>
+      <h2 id="summary"></h2>
+      <div id="matches"></div>
+      <div class="safe">🛡️ <strong>Stay safe:</strong> real Kenyan government grants and bursaries are <strong>free to apply</strong>. Anyone asking you to pay a "processing fee", share your M-Pesa PIN, or pay via a personal number is a scammer. Apply only through official .go.ke portals, Huduma Centres, or your Chief's office.</div>
+      <button class="btn ghost" onclick="next(1)">🔄 Run another search</button>
+    </div>
+  </section>
+</main>
+<footer>GrantsRadar Kenya · A free public-interest tool · Always verify on official government portals<br>Built by Gabriel Chege · Powered by @Jones 17</footer>
+<script>
+function next(n){
+  ['1','2','3'].forEach(i=>document.getElementById(i==='3'?'result':'step'+i).classList.add('hidden'));
+  document.getElementById(n==='3'?'result':'step'+n).classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===3)build();
+}
+function build(){
+  const boxes=[...document.querySelectorAll('#step1 input:checked')].map(b=>b.value);
+  const county=document.getElementById('county').value;
+  const need=document.getElementById('need').value;
+  const reg=document.getElementById('reg').value;
+  const M=[];
+  const add=(t,urg,src)=>M.push({t,urg,src});
+  if(need.includes('business')||need.includes('growing')){
+    if(boxes.includes('youth'))add('Youth Enterprise Development Fund (Uwezo / YEDF) — loans & grants for youth enterprises','med','youthfund.go.ke · Huduma Centre');
+    if(boxes.includes('women'))add('Women Enterprise Fund — affordable loans + capacity building for women groups','med','wef.co.ke · Chief\'s office for group registration');
+    if(boxes.includes('sme')||reg==='Yes')add('Biashara Fund Kenya (formerly Uwezo Fund) — accessible credit for MSMEs','med','biasharafund.go.ke');
+    if(boxes.includes('group'))add('NGAAF (National Government Affirmative Action Fund) — group projects in your constituency','med','Your Constituency Office / NGAAF liaison');
+  }
+  if(need.includes('fees')||boxes.includes('student')){
+    add('County Bursary & Scholarship Fund — every county has one, open each January intake','high','Your County Assembly / Ward Administrator office');
+    add('HELB Loans & Scholarships Portal — TVET and university funding','high','hef.co.ke (Higher Education Financing)');
+    add('NG-CDF Bursary — constituency-level fees support, per ward quotas','high','Your NG-CDF office in the constituency');
+  }
+  if(need.includes('Farming')||boxes.includes('farmer')){
+    add('Agricultural Finance Corporation (AFC) seasonal loans','med','afc.co.ke');
+    add('NARIGP / KCSAP-style community agriculture grants via county units','low','County Agriculture Office');
+  }
+  if(need.includes('tech')||need.includes('Innovation')){
+    add('Kenya National Innovation Agency (KeNIA) innovation grants & challenges','low','innovationagency.go.ke');
+    add('Safaricom Spark Fund & M-PESA Foundation challenges — watch application windows','low','safaricom.co.ke/spark');
+  }
+  if(boxes.includes('pwds'))add('National Council for Persons with Disability (NCPWD) cash transfers & business kits','med','ncpwd.go.ke');
+  if(need.includes('community')||boxes.includes('group'))add('Uwezo & constituency development group grants','med','Constituency office');
+  add('Tender opportunity: register on Public Procurement (PPRA) supplier portal + your county IFMIS — county tenders are open to small suppliers','low','tenders.go.ke');
+
+  const count=M.length;
+  document.getElementById('summary').textContent=`${count} funding paths found for a ${boxes.length?boxes.join(' + '):'general'} applicant in ${county} — ${need.toLowerCase()}.`;
+  const html=M.map(m=>`<div class="match"><span class="urgency ${m.urg==='high'?'high':m.urg==='med'?'med':'low'}">${m.urg==='high'?'🔥 APPLY SOON':m.urg==='med'?'⏰ GOOD MATCH':'🌱 LONG-TERM'}</span><br><strong>${m.t}</strong><div class="src">Where: ${m.src}</div></div>`).join('');
+  document.getElementById('matches').innerHTML=html;
+}
+</script>
+</body>
+</html>
