@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bursary & Grant Finder Kenya+ — Find Education Funding Fast</title>
+<meta name="description" content="Free searchable directory of Kenyan bursaries, grants, HELB loans, CDF funding, and county education funds. Check eligibility and find deadlines fast.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#f4f6f9;color:#1a2332}
+header{background:linear-gradient(135deg,#0d47a1,#1976d2);color:#fff;padding:28px 16px;text-align:center}
+header h1{font-size:1.7em;margin-bottom:6px}
+header p{opacity:.9;font-size:.95em}
+.searchbar{max-width:720px;margin:18px auto 0;display:flex;gap:8px}
+.searchbar input{flex:1;padding:13px 16px;border:none;border-radius:8px;font-size:1em}
+.searchbar button{padding:13px 22px;border:none;border-radius:8px;background:#ffb300;color:#1a2332;font-weight:bold;cursor:pointer;font-size:1em}
+.filters{max-width:720px;margin:12px auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.filters select{padding:9px 12px;border-radius:6px;border:none;font-size:.9em;min-width:150px}
+main{max-width:720px;margin:24px auto;padding:0 14px}
+.card{background:#fff;border-radius:10px;padding:18px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.07);border-left:5px solid #1976d2}
+.card h2{font-size:1.15em;color:#0d47a1;margin-bottom:6px}
+.tag{display:inline-block;background:#e3f2fd;color:#1565c0;font-size:.75em;padding:3px 9px;border-radius:12px;margin:2px 4px 2px 0}
+.tag.deadline{background:#fff3e0;color:#e65100}
+.tag.open{background:#e8f5e9;color:#2e7d32}
+.card p{font-size:.92em;color:#455;line-height:1.5;margin:8px 0}
+.card a{display:inline-block;margin-top:6px;color:#1976d2;font-weight:bold;text-decoration:none;font-size:.9em}
+.status{font-weight:bold}
+.status.open{color:#2e7d32}
+.status.closed{color:#c62828}
+.nores{text-align:center;color:#777;padding:40px 0}
+footer{text-align:center;color:#889;font-size:.85em;padding:26px 12px}
+footer a{color:#1976d2}
+@media(max-width:520px){header h1{font-size:1.35em}.searchbar{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎓 Bursary & Grant Finder Kenya+</h1>
+<p>Free directory of Kenyan education funding — bursaries, HELB, CDF, county funds & scholarships</p>
+<div class="searchbar">
+<input id="q" type="text" placeholder="Search e.g. 'HELB', 'Nairobi', 'university'..." oninput="render()">
+<button onclick="render()">Search</button>
+</div>
+<div class="filters">
+<select id="fLevel" onchange="render()">
+<option value="">All education levels</option>
+<option>Primary</option><option>Secondary</option><option>TVET</option><option>University</option>
+</select>
+<select id="fType" onchange="render()">
+<option value="">All fund types</option>
+<option>Bursary</option><option>Loan</option><option>Scholarship</option><option>Grant</option>
+</select>
+</div>
+</header>
+<main id="list"></main>
+<footer>
+<p>Bursary & Grant Finder Kenya+ — a free project by <a href="https://gabmwiha.github.io/gabriel-asset-hub">Gabriel's Asset Hub</a></p>
+<p>⚠️ Always verify details on the official source before applying. Information updated January 2027.</p>
+</footer>
+<script>
+const FUNDS=[
+{name:"HELB Undergraduate Loan",level:"University",type:"Loan",who:"Kenyan students admitted to recognized universities with family income below the threshold",amount:"Up to KSh 60,000/yr + bursary component",deadline:"Applications open year-round; first-time applicants should apply before semester start",status:"Open",link:"https://www.helb.co.ke",how:"Create an account on the HELB portal, fill the First-Time Loan form, print and have signed by guarantors, submit to any Huduma Centre."},
+{name:"HELB TVET Loan",level:"TVET",type:"Loan",who:"Students in public TVET institutions in technical courses",amount:"Up to KSh 40,000/yr",deadline:"Rolling — apply at start of academic year",status:"Open",link:"https://www.helb.co.ke",how:"Apply via HELB portal under TVET loans. Requires KCSE certificate and admission letter."},
+{name:"NG-CDF Bursary (Constituency)",level:"Secondary",type:"Bursary",who:"Needy students in the MP's constituency; applications through the CDF office",amount:"Typically KSh 5,000–20,000 per year depending on constituency",deadline:"Varies by constituency — usually 2 windows per year",status:"Check local office",link:"https://www.cdf.go.ke",how:"Collect a bursary form from your NG-CDF constituency office, attach fee structure, ID copies of parents, and school details."},
+{name:"County Government Bursaries",level:"Secondary",type:"Bursary",who:"Residents of each county — needy students in day and boarding secondary schools",amount:"KSh 3,000–30,000 per year depending on county",deadline:"Most counties open Jan–Feb and Aug–Sep",status:"Check county portal",link:"https://www.cog.go.ke",how:"Visit your county education office or website. Ward administrators also distribute forms."},
+{name:"KCB Foundation Scholarship",level:"Secondary",type:"Scholarship",who:"Top-performing KCPE/KJSEA candidates from needy backgrounds (110+ marks historically)",amount:"Full 4-year secondary scholarship including shopping and pocket money",deadline:"Usually announced Feb–March after results release",status:"Announces annually",link:"https://kcbfoundation.co.ke",how:"Apply via KCB Foundation website or any KCB branch when applications open."},
+{name:"Equity Bank Wings to Fly",level:"Secondary",type:"Scholarship",who:"Neediest top KCPE/KJSEA performers in each county",amount:"Full secondary scholarship + mentorship + university transition support",deadline:"Announced after national exam results (typically Jan–Mar)",status:"Announces annually",link:"https://equitygroupfoundation.com",how:"Register through Equity Bank agents and branch announcement drives in your county."},
+{name:"Co-operative Bank Foundation Scholarship",level:"Secondary",type:"Scholarship",who:"Needy students who scored well in national exams",amount:"Full secondary school fees support",deadline:"Early each year after exam results",status:"Announces annually",link:"https://www.co-opbank.co.ke",how:"Forms available at Co-op Bank branches and partner schools when the window opens."},
+{name:"Family Bank Kenya Education Fund",level:"Secondary",type:"Scholarship",who:"Bright students from humble backgrounds in partner counties",amount:"Full 4-year secondary scholarship",deadline:"Typically Jan–Apr window",status:"Announces annually",link:"https://www.familybank.co.ke",how:"Apply through Family Bank branches when announced."},
+{name:"Ministry of Education Bursary (National)",level:"Secondary",type:"Bursary",who:"Needy students in public secondary schools nationwide",amount:"Varies by allocation",deadline:"Circulated through schools each term",status:"Through schools",link:"https://www.education.go.ke",how:"Applications handled through school principals — ask your school's bursar or head teacher."},
+{name:"Ufanisi International Scholarships",level:"Secondary",type:"Scholarship",who:"Orphans and vulnerable children in specific counties",amount:"Full fees + uniform support",deadline:"Varies — contact directly",status:"Check directly",link:"https://ufanisi.org",how:"Apply via the organization website or county children's office."},
+{name:"Jomo Kenyatta Foundation Scholarships",level:"Secondary",type:"Scholarship",who:"Needy and orphaned students entering Form 1",amount:"Full secondary fees support",deadline:"Announced annually after Form 1 selection",status:"Announces annually",link:"https://www.jkf.co.ke",how:"Apply via JKF website or offices in Nairobi when the call opens."},
+{name:"Kenya Wine Agencies (KWAL) Community Trust",level:"Secondary",type:"Bursary",who:"Students from communities around KWAL operation areas",amount:"Partial to full fees",deadline:"Varies yearly",status:"Check directly",link:"https://www.kwal.co.ke",how:"Apply through the trust's advertised channels each year."},
+{name:"M-Pesa Foundation Academy Scholarships",level:"Secondary",type:"Scholarship",who:"Talented students from needy backgrounds nationwide",amount:"Full scholarship at the Academy including boarding and leadership training",deadline:"Annual intake — watch the Foundation site",status:"Announces annually",link:"https://mpesafoundationacademy.ac.ke",how:"Apply online or through Safaricom channels during intake windows."},
+{name:"Youth Enterprise Development Fund",level:"University",type:"Grant",who:"Kenyan youth 18–35 starting or growing a business",amount:"Loans from KSh 50,000 upward at low interest",deadline:"Rolling",status:"Open",link:"https://www.yef.go.ke",how:"Apply through registered youth groups or the fund's county offices."},
+{name:"Uwezo Fund",level:"University",type:"Grant",who:"Youth, women and persons with disabilities in registered groups",amount:"Group loans of KSh 50,000–500,000",deadline:"Rolling via constituency offices",status:"Open",link:"https://www.uwezo.go.ke",how:"Register a group and apply through your constituency Uwezo committee."},
+{name:"Kenya Medical Training College (KMTC) Bursaries",level:"TVET",type:"Bursary",who:"Needy students admitted to KMTC programmes",amount:"Partial fee support",deadline:"Per term — apply early",status:"Through county offices",link:"https://www.kmtc.ac.ke",how:"Apply via county bursary schemes or KMTC financial aid office."},
+{name:"MasterCard Foundation Scholars Program",level:"University",type:"Scholarship",who:"Academically talented yet economically disadvantaged African students",amount:"Full university scholarship including accommodation and stipend",deadline:"Varies by partner university",status:"Check partner universities",link:"https://mastercardfdn.org",how:"Apply through partner universities in Kenya such as USIU, Ashesi and others."},
+{name:"Kenya Women Microfinance Bursary",level:"Secondary",type:"Bursary",who:"Children of KWFT members and communities served",amount:"Partial fees support",deadline:"Announced annually",status:"Check directly",link:"https://www.kwftdtm.co.ke",how:"Contact KWFT branches for the annual bursary window."},
+{name:"Safaricom Foundation Scholarships",level:"Secondary",type:"Scholarship",who:"Needy students across Kenya",amount:"Full or partial secondary fees",deadline:"Annual call",status:"Announces annually",link:"https://www.safaricomfoundation.org",how:"Apply via the Foundation website when the window opens."},
+{name:"East African Breweries Foundation (EABL) Scholarship",level:"University",type:"Scholarship",who:"Bright needy students joining Kenyan public universities",amount:"Full tuition + accommodation",deadline:"Annual",status:"Announces annually",link:"https://eablfoundation.org",how:"Apply through the EABL Foundation when calls are announced."}
+];
+function render(){
+const q=document.getElementById('q').value.toLowerCase();
+const lvl=document.getElementById('fLevel').value;
+const typ=document.getElementById('fType').value;
+const list=FUNDS.filter(f=>
+(!q||(f.name+f.who+f.level+f.type+f.amount).toLowerCase().includes(q))&&
+(!lvl||f.level===lvl)&&(!typ||f.type===typ));
+const out=document.getElementById('list');
+if(!list.length){out.innerHTML='<div class="nores">No matches found. Try a different search term or clear the filters.</div>';return;}
+out.innerHTML=list.map(f=>`<div class="card">
+<h2>${f.name}</h2>
+<span class="tag">${f.level}</span><span class="tag">${f.type}</span>
+<span class="tag ${f.status==='Open'?'open':'deadline'}">${f.status}</span>
+<p><strong>Who qualifies:</strong> ${f.who}</p>
+<p><strong>Amount:</strong> ${f.amount}</p>
+<p><strong>Deadline:</strong> ${f.deadline}</p>
+<p><strong>How to apply:</strong> ${f.how}</p>
+<a href="${f.link}" target="_blank" rel="noopener">Visit official page →</a>
+</div>`).join('');
+}
+render();
+</script>
+</body>
+</html>
