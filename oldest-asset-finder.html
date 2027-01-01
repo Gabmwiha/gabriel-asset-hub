@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oldest Asset Finder Kenya — Age Your Claim, Find the Oldest Money First</title>
+<meta name="description" content="Free tool to age unclaimed assets in Kenya — bank accounts, dividends, deposits and estates. Score how dormant they are, see what to gather, and start your claim via *361# and the UFAA portal.">
+<style>
+  :root{--green:#0a7d33;--gold:#f0b429;--dark:#0d1b0f;--paper:#f7f9f4}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--paper);color:var(--dark);min-height:100vh}
+  header{background:var(--green);color:#fff;padding:2rem 1rem;text-align:center}
+  header h1{font-size:1.6rem}
+  header p{opacity:.9;margin-top:.4rem;font-size:.95rem}
+  main{max-width:640px;margin:0 auto;padding:1.5rem 1rem 3rem}
+  .card{background:#fff;border:1px solid #e3e8e0;border-radius:14px;padding:1.3rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  label{display:block;font-size:.85rem;font-weight:600;margin:.7rem 0 .25rem}
+  input,select{width:100%;padding:.65rem .7rem;border:1px solid #ccd5cc;border-radius:9px;font-size:1rem;background:#fbfdfb}
+  button{width:100%;margin-top:1rem;background:var(--green);color:#fff;border:0;padding:.85rem;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer}
+  button:hover{filter:brightness(1.08)}
+  #result{display:none}
+  .score{font-size:2.6rem;font-weight:800;text-align:center;color:var(--green)}
+  .badge{display:inline-block;padding:.2rem .7rem;border-radius:999px;font-size:.78rem;font-weight:700;margin:.3rem .2rem}
+  .b-hot{background:var(--gold);color:var(--dark)}
+  .b-cold{background:#e3e8e0;color:#444}
+  ul{margin:.5rem 0 .2rem 1.2rem;font-size:.92rem;line-height:1.55}
+  h2{font-size:1.15rem;color:var(--green);margin-bottom:.4rem}
+  p.small{font-size:.85rem;color:#556;margin-top:.5rem}
+  a.btn{display:block;text-align:center;background:var(--dark);color:#fff;text-decoration:none;padding:.75rem;border-radius:10px;font-weight:700;margin-top:.8rem}
+  .warn{background:#fff7e0;border:1px solid #f0d48a;border-radius:10px;padding:.7rem;font-size:.85rem;margin-top:.8rem}
+  footer{text-align:center;font-size:.8rem;color:#667;padding:1rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>🕰️ Oldest Asset Finder</h1>
+  <p>Age your unclaimed assets. Hunt the oldest first — that's where the real money sleeps.</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Enter what you know</h2>
+    <label for="owner">Whose asset is it? (name)</label>
+    <input id="owner" placeholder="e.g. Joseph Mwihaki" autocomplete="off">
+    <label for="type">Type of asset</label>
+    <select id="type">
+      <option value="bank">Bank account / savings</option>
+      <option value="shares">Company dividends / shares</option>
+      <option value="deposit">Fixed deposit</option>
+      <option value="pension">Pension / provident fund</option>
+      <option value="estate">Estate / land / inheritance</option>
+      <option value="utility">Utility deposit (KPLC, water)</option>
+    </select>
+    <label for="lastdate">When was it last touched? (deposit, claim, login, death — your best estimate)</label>
+    <input id="lastdate" type="date">
+    <label for="amount">Approximate value if known (KES) — optional</label>
+    <input id="amount" type="number" placeholder="e.g. 50000">
+    <button onclick="ageIt()">🕰️ Age This Asset</button>
+  </div>
+
+  <div class="card" id="result">
+    <h2>Result</h2>
+    <div class="score" id="age">—</div>
+    <div id="badges" style="text-align:center"></div>
+    <div id="scorebox"></div>
+    <h2 style="margin-top:1.1rem">What to gather</h2>
+    <ul id="docs"></ul>
+    <div class="warn" id="warn"></div>
+    <a class="btn" href="https://ufaa.go.ke/unclaimed-financial-assets/" target="_blank" rel="noopener">Search UFAA Portal (official)</a>
+    <p class="small">Or dial <strong>*361#</strong> on Safaricom — free, official, checks names against unclaimed assets.</p>
+  </div>
+
+  <div class="card">
+    <h2>Why the oldest matters</h2>
+    <p class="small">In Kenya, assets go dormant after inactivity (2–5 years depending on type) and are then handed to the <strong>Unclaimed Financial Assets Authority (UFAA)</strong>. The older an asset, the more likely:</p>
+    <ul>
+      <li>Nobody else knows it exists — less competition</li>
+      <li>It has quietly grown interest or dividends</li>
+      <li>Records are at risk of being harder to trace — claim soon</li>
+    </ul>
+    <p class="small"><strong>Never pay an "agent" to claim.</strong> Filing with UFAA is free. Anyone asking a fee upfront is a scam.</p>
+  </div>
+</main>
+<footer>Oldest Asset Finder · Free Tools Hub · Built by Gabriel Chege · Powered by @Jones 17</footer>
+<script>
+function ageIt(){
+  var owner=document.getElementById('owner').value.trim();
+  var type=document.getElementById('type').value;
+  var last=document.getElementById('lastdate').value;
+  var amount=parseFloat(document.getElementById('amount').value)||0;
+  if(!last){alert('Enter the date it was last touched (even an estimate).');return;}
+  var ms=Date.now()-new Date(last+'T00:00:00');
+  if(ms<0){alert('That date is in the future.');return;}
+  var yrs=ms/(1000*60*60*24)/365.25;
+  var typeName={bank:'Bank account / savings',shares:'Dividends / shares',deposit:'Fixed deposit',pension:'Pension fund',estate:'Estate / inheritance',utility:'Utility deposit'}[type];
+  var score=Math.min(100,Math.round(yrs*12)+(amount>100000?10:amount>20000?5:0));
+  var tier=score>=70?'🔥 TOP PRIORITY — hunt this first':score>=40?'🟡 Solid lead — worth claiming':'❄️ Early — keep watching it';
+  var badges='<span class="badge b-hot">'+tier.split('—')[0].trim()+'</span><span class="badge b-cold">'+typeName+'</span>';
+  var dorm=yrs>=5?'This asset is <strong>beyond 5 years dormant</strong> — by law it likely sits with UFAA now. Search the portal with "'+(owner||'the owner\'s name')+'".':yrs>=2?'This is in the <strong>dormancy window</strong> (2–5 years). Contact the holding institution directly before it transfers to UFAA.':'Under 2 years — the account may still be active. A simple visit, call or login may reactivate it.';
+  var docs={bank:['Owner\'s original ID (or copy + certified)','Account number or old bank statements','If deceased: death certificate + grant of letters of administration','Proof of your relationship (birth cert, etc.)'],
+    shares:['Owner\'s ID','Old share certificates / CDSC account','Dividend warrants or cheques','If deceased: death certificate + succession grant'],
+    deposit:['Fixed deposit certificate','Owner\'s ID','If deceased: death certificate + succession grant'],
+    pension:['Pension scheme / employer details','Owner\'s ID & service records','If deceased: death certificate + nominee/beneficiary proof'],
+    estate:['Death certificate','Title deed / land search','Grant of letters of administration (from High Court)','Names of all beneficiaries'],
+    utility:['Old utility bills / account numbers','Owner\'s ID','Closed account confirmation from provider']}[type];
+  document.getElementById('age').textContent=yrs.toFixed(1)+' yrs old';
+  document.getElementById('badges').innerHTML=badges;
+  document.getElementById('scorebox').innerHTML='<p class="small" style="text-align:center">Dormancy score: <strong>'+score+'/100</strong> — '+(score>=70?'aged, high-value lead':score>=40?'maturing nicely':'still fresh')+'</p><p class="small">'+dorm+'</p>';
+  document.getElementById('docs').innerHTML=docs.map(function(d){return '<li>'+d+'</li>';}).join('');
+  document.getElementById('warn').innerHTML='<strong>💡 Tip:</strong> dial <strong>*361#</strong> with "'+(owner||'this name')+'" today — free and official. If it shows up, file with UFAA directly; never through a paid agent.';
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
