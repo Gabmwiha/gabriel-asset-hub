@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FairRate — Find Your Fair Freelance Rate, In Your Currency</title>
+<meta name="description" content="Free global calculator that tells freelancers in any country exactly what to charge US & EU clients — converted instantly into their own currency. 60+ countries.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--card:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#2ea043;--gold:#f0b429;--blue:#58a6ff}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+header{text-align:center;padding:36px 0 24px}
+.logo{font-size:40px;font-weight:800;letter-spacing:-1px}
+.logo span{color:var(--gold)}
+.tag{color:var(--muted);font-size:17px;margin-top:8px}
+.badge{display:inline-block;background:#1f6feb22;color:var(--blue);border:1px solid var(--blue);border-radius:20px;padding:3px 14px;font-size:12px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-top:20px}
+label{display:block;font-weight:600;margin-bottom:6px;font-size:14px;color:var(--muted)}
+select,input{width:100%;padding:14px;font-size:16px;background:#0d1117;border:1px solid var(--border);border-radius:10px;color:var(--text);margin-bottom:18px;appearance:auto}
+select:focus,input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+button{width:100%;padding:16px;font-size:18px;font-weight:700;background:var(--green);color:#fff;border:none;border-radius:10px;cursor:pointer;margin-top:6px}
+button:hover{filter:brightness(1.1)}
+.result{display:none;margin-top:24px;text-align:center}
+.rate-big{font-size:44px;font-weight:800;color:var(--gold);letter-spacing:-1px}
+.rate-label{color:var(--muted);font-size:14px;margin-bottom:14px}
+.rows{display:grid;gap:10px;margin-top:18px;text-align:left}
+.row{background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:flex;justify-content:space-between;font-size:15px}
+.row b{color:var(--text)}
+.row span{color:var(--muted)}
+.share{margin-top:18px;background:#21262d}
+.note{font-size:12px;color:var(--muted);margin-top:16px;text-align:center}
+section.info{margin-top:36px}
+h2{font-size:22px;margin-bottom:10px}
+section.info p{color:var(--muted);font-size:15px;margin-bottom:12px}
+.adslot{margin-top:36px;border:1px dashed var(--border);border-radius:10px;padding:30px;text-align:center;color:var(--muted);font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo">Fair<span>Rate</span> 🌍</div>
+<div class="tag">Know what to charge. In your money. For their client.</div>
+<div class="badge">FREE FOREVER • 60+ COUNTRIES</div>
+</header>
+
+<div class="card">
+<div class="grid">
+<div>
+<label for="country">Your country</label>
+<select id="country"></select>
+</div>
+<div>
+<label for="income">Your target monthly income</label>
+<input type="number" id="income" placeholder="e.g. 80000" min="1">
+</div>
+</div>
+<label for="workload">Days you work per month</label>
+<select id="workload">
+<option value="20">20 days (full-time)</option>
+<option value="15">15 days</option>
+<option value="10">10 days (part-time)</option>
+<option value="5">5 days (side gig)</option>
+</select>
+<button onclick="calc()">💰 Show My Fair Rate</button>
+
+<div class="result" id="result">
+<div class="rate-label">YOUR FAIR HOURLY RATE (IN YOUR CURRENCY)</div>
+<div class="rate-big" id="rateLocal">—</div>
+<div class="rows">
+<div class="row"><span>Per day</span><b id="dayLocal">—</b></div>
+<div class="row"><span>Per project (1 week)</span><b id="projLocal">—</b></div>
+<div class="row"><span>Same rate in USD (what the client sees)</span><b id="rateUSD">—</b></div>
+<div class="row"><span>Monthly income at this rate</span><b id="monthLocal">—</b></div>
+</div>
+<button class="share" onclick="share()">📤 Share my rate</button>
+<div class="note" id="note">Estimates based on cost-of-living parity. Negotiate up from here.</div>
+</div>
+</div>
+
+<section class="info">
+<h2>Why freelancers lose money 💸</h2>
+<p>Millions of talented freelancers in Kenya, Nigeria, India, the Philippines, Brazil and beyond undercharge US and EU clients — because they guess. They charge what “feels right” locally, not what the work is worth globally.</p>
+<p>FairRate fixes that in 60 seconds: pick your country and your income goal, and get your fair hourly, daily and project rate — in your own currency, and the dollar figure your client actually sees.</p>
+<h2>How it works</h2>
+<p>We blend your country’s cost of living with a fair global baseline, so your rate is competitive for international clients — but still builds real wealth for you at home. Then you negotiate <em>up</em> from your fair rate, never down from a guess.</p>
+</section>
+
+<div class="adslot">Advertisement — AdSense slot (add your publisher ID to go live)</div>
+
+<footer>FairRate — a RiftVega Labs tool • Free forever • <a href="index.html">Money Hub</a> • <a href="https://www.asi1.ai">Sent by @Jones 17</a></footer>
+</div>
+
+<script>
+// currency: code, symbol, rate per 1 USD, costIndex (cost of living vs US ~1.0)
+const C=[
+["Kenya","KES","Sh",129,0.22],["Nigeria","NGN","₦",1500,0.24],["Ghana","GHS","₵",12.5,0.28],["South Africa","ZAR","R",18.5,0.42],["Tanzania","TZS","TSh",2500,0.20],["Uganda","UGX","USh",3700,0.20],["Rwanda","RWF","FRw",1350,0.20],["Zambia","ZMW","K",27,0.24],["Zimbabwe","USD","$",1,0.30],["Egypt","EGP","E£",49,0.28],["Ethiopia","ETB","Br",57,0.20],["Morocco","MAD","DH",10,0.38],["India","INR","₹",84,0.24],["Pakistan","PKR","₨",280,0.22],["Bangladesh","BDT","৳",120,0.22],["Sri Lanka","LKR","Rs",295,0.24],["Nepal","NPR","Rs",134,0.22],["Philippines","PHP","₱",58,0.32],["Indonesia","IDR","Rp",15800,0.28],["Vietnam","VND","₫",25000,0.30],["Malaysia","MYR","RM",4.4,0.44],["Thailand","THB","฿",34,0.40],["Singapore","SGD","S$",1.34,0.95],["China","CNY","¥",7.2,0.42],["Japan","JPY","¥",152,0.62],["South Korea","KRW","₩",1400,0.62],["Brazil","BRL","R$",5.9,0.38],["Argentina","ARS","$",1000,0.30],["Mexico","MXN","$",20,0.40],["Colombia","COP","$",4300,0.30],["Chile","CLP","$",950,0.45],["Peru","PEN","S/",3.8,0.34],["Poland","PLN","zł",4,0.50],["Ukraine","UAH","₴",41,0.26],["Romania","RON","lei",4.6,0.48],["Portugal","EUR","€",0.92,0.66],["Spain","EUR","€",0.92,0.64],["Germany","EUR","€",0.92,0.80],["France","EUR","€",0.92,0.78],["Italy","EUR","€",0.92,0.68],["Netherlands","EUR","€",0.92,0.86],["United Kingdom","GBP","£",0.79,0.82],["Ireland","EUR","€",0.92,0.88],["United States","USD","$",1,1.00],["Canada","CAD","C$",1.36,0.78],["Australia","AUD","A$",1.5,0.80],["New Zealand","NZD","NZ$",1.65,0.74],["UAE","AED","د.إ",3.67,0.66],["Saudi Arabia","SAR","﷼",3.75,0.56],["Turkey","TRY","₺",34,0.30],["Israel","ILS","₪",3.7,0.88],["Russia","RUB","₽",100,0.32],["Serbia","RSD","дин",108,0.40],["Bulgaria","BGN","лв",1.8,0.42],["Czechia","CZK","Kč",23,0.50],["Hungary","HUF","Ft",360,0.48],["Greece","EUR","€",0.92,0.60],["Croatia","EUR","€",0.92,0.56],["Estonia","EUR","€",0.92,0.60],["Netherlands Antilles","USD","$",1,0.55]
+];
+const BASELINE=45;
+const sel=document.getElementById("country");
+sel.innerHTML="";
+C.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=c[0];sel.appendChild(o);});
+
+function fmt(n,cur){return cur+new Intl.NumberFormat(undefined,{maximumFractionDigits:n<10?2:n<1000?1:0}).format(n)}
+function calc(){
+ const i=+sel.value,c=C[i],inc=+document.getElementById("income").value,d=+document.getElementById("workload").value;
+ if(!inc||inc<1){alert("Enter your target monthly income in your own currency 🙂");return;}
+ const hourlyUSD=inc/c[3]/d/8;
+ const fairSuggest=BASELINE*(0.55+0.45*c[4]);
+ const finalUSD=hourlyUSD>=fairSuggest?hourlyUSD:fairSuggest;
+ const fl=finalUSD*c[3];
+ document.getElementById("rateLocal").textContent=fmt(fl,c[2]);
+ document.getElementById("dayLocal").textContent=fmt(fl*8,c[2]);
+ document.getElementById("projLocal").textContent=fmt(fl*40,c[2]);
+ document.getElementById("rateUSD").textContent="$"+finalUSD.toFixed(2)+" /hr";
+ document.getElementById("monthLocal").textContent=fmt(finalUSD*d*8*c[3],c[2]);
+ document.getElementById("note").textContent=c[0]+" estimate • based on cost-of-living parity with a $"+fairSuggest.toFixed(0)+" global baseline • negotiate UP from here";
+ document.getElementById("result").style.display="block";
+ window._r=fl.toFixed(2)+" "+c[2]+"/hr (≈$"+finalUSD.toFixed(2)+")";
+ window.scrollTo({top:document.getElementById("result").offsetTop-80,behavior:"smooth"});
+}
+function share(){
+ const txt="💰 My fair freelance rate is "+(window._r||"on FairRate")+" — what\u2019s yours? Check free: "+location.href.split("?")[0];
+ if(navigator.share){navigator.share({title:"FairRate",text:txt}).catch(()=>{});}
+ else{navigator.clipboard.writeText(txt).then(()=>alert("Link copied! Paste it to your friends 📤"));}
+}
+const p=new URLSearchParams(location.search).get("c");
+if(p){const idx=C.findIndex(x=>x[0].toLowerCase()===p.toLowerCase());if(idx>-1)sel.value=idx;}
+</script>
+</body>
+</html>
