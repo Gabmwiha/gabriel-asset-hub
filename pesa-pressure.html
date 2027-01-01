@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesa Pressure — Chase Unpaid Invoices via WhatsApp in 3 Taps</title>
+<meta name="description" content="Generate polite but firm M-Pesa payment reminders in seconds and send them straight to WhatsApp. Free, no signup, works on your phone. Built for Kenyan freelancers.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--green:#059669;--gold:#f59e0b;--red:#dc2626;--bg:#f8fafc;--line:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+body{background:var(--bg);color:var(--ink);padding:16px}
+.wrap{max-width:760px;margin:0 auto}
+.hero{text-align:center;padding:24px 8px}
+.hero h1{font-size:1.9rem;font-weight:800}
+.hero h1 span{color:var(--green)}
+.hero p{color:#475569;margin-top:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h2{font-size:1rem;margin-bottom:12px;color:#334155}
+label{font-size:.75rem;font-weight:600;color:#64748b;display:block;margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:.9rem;background:#fff}
+textarea{resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tab{flex:1;padding:10px;border-radius:8px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:.8rem;cursor:pointer;text-align:center}
+.tab.active{border-color:var(--green);color:var(--green);background:#ecfdf5}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:800;font-size:.95rem;cursor:pointer;border:none;text-decoration:none;text-align:center}
+.primary{background:var(--green);color:#fff}
+.wa{background:#25D366;color:#fff}
+.ghost{background:#e2e8f0;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;justify-content:center}
+.msg{background:#f1f5f9;border-radius:10px;padding:12px;font-size:.85rem;white-space:pre-wrap;margin-top:8px;line-height:1.5}
+.ad{margin:18px 0;text-align:center;min-height:90px;background:#f1f5f9;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.8rem}
+footer{text-align:center;color:#64748b;font-size:.8rem;padding:24px 0}
+footer a{color:var(--green)}
+.savehint{font-size:.75rem;color:#94a3b8;margin-top:10px;text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>Pesa <span>Pressure</span> 💸</h1>
+    <p>Chase unpaid invoices via WhatsApp in 3 taps. Polite but firm. Free. No signup.</p>
+  </div>
+
+  <div class="card">
+    <h2>Invoice details</h2>
+    <div class="grid">
+      <div><label>Client name</label><input id="client" placeholder="e.g. Mama Njeri Shop"></div>
+      <div><label>What they owe you for</label><input id="desc" placeholder="e.g. Logo design"></div>
+      <div><label>Amount</label><input id="amount" type="number" min="0" placeholder="e.g. 12000"></div>
+      <div><label>Invoice number (optional)</label><input id="invNo" placeholder="INV-001"></div>
+      <div><label>Your M-Pesa number</label><input id="mpesa" placeholder="07xx xxx xxx"></div>
+      <div><label>Due date</label><input id="due" type="date"></div>
+    </div>
+    <div class="savehint">💾 Details are saved on this device automatically</div>
+  </div>
+
+  <div class="card">
+    <h2>Reminder tone</h2>
+    <div class="tabs">
+      <div class="tab active" onclick="setTone(0,this)">😊 Friendly</div>
+      <div class="tab" onclick="setTone(1,this)">😐 Firm</div>
+      <div class="tab" onclick="setTone(2,this)">😠 Final notice</div>
+    </div>
+    <div class="msg" id="output"></div>
+    <div class="row">
+      <button class="btn wa" onclick="sendWA()">📲 Send via WhatsApp</button>
+      <button class="btn ghost" onclick="copyMsg()">📋 Copy message</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Client WhatsApp number</h2>
+    <div class="grid">
+      <div><label>Phone (with country code if not Kenya)</label><input id="wapn" type="tel" placeholder="e.g. 0712345678"></div>
+    </div>
+  </div>
+
+  <div class="ad">— Advertisement —</div>
+
+  <footer>
+    <p><strong>Pesa Pressure</strong> — because "nitakulipa kesho" is not a payment plan.</p>
+    <p>Part of the <a href="https://gabmwiha.github.io/gabriel-asset-hub/">Gabriel Asset Hub</a> toolkit.</p>
+  </footer>
+</div>
+
+<script>
+const F=['client','desc','amount','invNo','mpesa','wapn'];
+let tone=0;
+function money(n){return 'KES '+Number(n||0).toLocaleString();}
+
+function buildMsg(){
+  const c=document.getElementById('client').value||'Friend';
+  const d=document.getElementById('desc').value||'the work';
+  const a=money(document.getElementById('amount').value);
+  const inv=document.getElementById('invNo').value;
+  const m=document.getElementById('mpesa').value||'0794511456';
+  const due=document.getElementById('due').value;
+  const ref=inv?` (${inv})`:'';
+  const dueTxt=due?`\nDue date: ${due}`:'';
+
+  if(tone===0){
+    return `Hi ${c}! 👋\n\nHope you're doing well. Just a friendly reminder about the ${a} for ${d}${ref}.\n${dueTxt}\n\nYou can send it via M-Pesa to ${m} whenever you're ready.\n\nAsante sana! 🙏`;
+  }
+  if(tone===1){
+    return `Hello ${c},\n\nThis is a payment reminder for ${a} owed for ${d}${ref}.${dueTxt}\n\nKindly settle via M-Pesa ${m} by end of day. If there's an issue, let me know today.\n\nThank you.`;
+  }
+  return `FINAL PAYMENT NOTICE — ${c}\n\nPayment of ${a} for ${d}${ref} remains UNPAID.${dueTxt}\n\nSettle via M-Pesa ${m} within 48 hours to avoid escalation. This is the last reminder.\n\nRegards.`;
+}
+
+function setTone(t,el){
+  tone=t;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+function render(){document.getElementById('output').textContent=buildMsg();}
+function sendWA(){
+  let p=document.getElementById('wapn').value.replace(/\D/g,'');
+  if(p.startsWith('0'))p='254'+p.slice(1);
+  if(!p){alert('Enter the client WhatsApp number first');return;}
+  window.open('https://wa.me/'+p+'?text='+encodeURIComponent(buildMsg()),'_blank');
+}
+function copyMsg(){
+  navigator.clipboard.writeText(buildMsg()).then(()=>{alert('Copied! Paste anywhere 📋')});
+}
+/* auto-save */
+function save(){
+  const data={};F.forEach(id=>{const el=document.getElementById(id);if(el&&el.value)data[id]=el.value;});
+  try{localStorage.setItem('pesapressure_details',JSON.stringify(data))}catch(e){}
+}
+function load(){
+  let s={};try{s=JSON.parse(localStorage.getItem('pesapressure_details')||'{}')}catch(e){}
+  const v={mpesa:'0794511456',...s};
+  F.forEach(id=>{const el=document.getElementById(id);if(el&&v[id])el.value=v[id];});
+}
+load();
+F.forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('input',()=>{save();render();});}});
+render();
+</script>
+</body>
+</html>
