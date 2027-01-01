@@ -45,6 +45,7 @@ footer a{color:var(--green)}
 #invoicePreview th{background:#f1f5f9;text-align:left;padding:8px}
 #invoicePreview td{padding:8px;border-bottom:1px solid var(--line)}
 #invoicePreview .right{text-align:right}
+.savehint{font-size:.75rem;color:#94a3b8;margin-top:10px;text-align:right}
 </style>
 </head>
 <body>
@@ -77,6 +78,7 @@ footer a{color:var(--green)}
       </div>
       <div><label>Tax / VAT % (0 if none)</label><input id="taxRate" type="number" value="0" min="0" max="30"></div>
     </div>
+    <div class="savehint">💾 Your details are saved on this device automatically</div>
   </div>
 
   <div class="card no-print">
@@ -177,6 +179,24 @@ function editAgain(){
   document.getElementById('invoicePreview').style.display='none';
   document.getElementById('builder').style.display='block';
 }
+/* --- Fixed details: prefilled for gabriel chege mwihaki, auto-saved on device --- */
+const DEFAULTS={fromName:'Gabriel Chege Mwihaki',fromContact:'0794511456',notes:'Payment via M-Pesa 0794511456 · Due in 14 days'};
+function loadDetails(){
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem('invoicesnap_details')||'{}')}catch(e){}
+  const v={...DEFAULTS,...saved};
+  for(const id in v){const el=document.getElementById(id);if(el&&!el.value)el.value=v[id];}
+}
+function saveDetails(){
+  const data={};
+  ['fromName','fromContact','notes'].forEach(id=>{const el=document.getElementById(id);if(el&&el.value)data[id]=el.value;});
+  try{localStorage.setItem('invoicesnap_details',JSON.stringify(data))}catch(e){}
+}
+loadDetails();
+['fromName','fromContact','notes'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('input',saveDetails);
+});
 document.getElementById('invDate').value=new Date().toISOString().slice(0,10);
 document.getElementById('currency').addEventListener('change',calc);
 document.getElementById('taxRate').addEventListener('input',calc);
