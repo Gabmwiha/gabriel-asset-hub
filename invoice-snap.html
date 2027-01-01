@@ -1,1 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvoiceSnap — Free Invoice Generator for Freelancers & Small Businesses</title>
+<meta name="description" content="Create a professional invoice in under 60 seconds. Free, no signup, works on your phone. Print or save as PDF instantly. KES, USD, EUR and more.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--green:#059669;--gold:#f59e0b;--bg:#f8fafc;--line:#e2e8f0}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Inter',sans-serif}
+body{background:var(--bg);color:var(--ink);padding:16px}
+.wrap{max-width:820px;margin:0 auto}
+.hero{text-align:center;padding:24px 8px}
+.hero h1{font-size:1.9rem;font-weight:800}
+.hero h1 span{color:var(--green)}
+.hero p{color:#475569;margin-top:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+h2{font-size:1rem;margin-bottom:12px;color:#334155}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+label{font-size:.75rem;font-weight:600;color:#64748b;display:block;margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:.9rem;background:#fff}
+textarea{resize:vertical}
+.item{display:grid;grid-template-columns:2fr .7fr .7fr .7fr 36px;gap:8px;margin-bottom:8px;align-items:center}
+@media(max-width:600px){.item{grid-template-columns:1fr 1fr;}}
+.item input{padding:8px}
+.del{background:#fee2e2;border:none;border-radius:8px;height:36px;font-weight:800;color:#b91c1c;cursor:pointer}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:800;font-size:.95rem;cursor:pointer;border:none}
+.primary{background:var(--green);color:#fff}
+.gold{background:var(--gold);color:#fff}
+.ghost{background:#e2e8f0;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.totals{margin-top:14px;text-align:right;font-size:.95rem}
+.totals div{margin:3px 0}
+.totals .grand{font-size:1.25rem;font-weight:800;color:var(--green)}
+.ad{margin:18px 0;text-align:center;min-height:90px;background:#f1f5f9;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:.8rem}
+footer{text-align:center;color:#64748b;font-size:.8rem;padding:24px 0}
+footer a{color:var(--green)}
+@media print{.no-print{display:none}body{padding:0;background:#fff}.card{box-shadow:none;border:none}}
+#invoicePreview{display:none}
+#invoicePreview .inv-head{display:flex;justify-content:space-between;border-bottom:3px solid var(--green);padding-bottom:10px;margin-bottom:14px}
+#invoicePreview .inv-head h3{color:var(--green);font-size:1.3rem}
+#invoicePreview table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.85rem}
+#invoicePreview th{background:#f1f5f9;text-align:left;padding:8px}
+#invoicePreview td{padding:8px;border-bottom:1px solid var(--line)}
+#invoicePreview .right{text-align:right}
+.savehint{font-size:.75rem;color:#94a3b8;margin-top:10px;text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>Invoice<span>Snap</span> ⚡</h1>
+    <p>Professional invoice in under 60 seconds. Free. No signup. Print or save as PDF.</p>
+  </div>
+
+  <div id="builder">
+  <div class="card no-print">
+    <h2>Your details</h2>
+    <div class="grid">
+      <div><label>Your business / name</label><input id="fromName" placeholder="e.g. Wanjiku Designs"></div>
+      <div><label>Your contact (email / phone)</label><input id="fromContact" placeholder="you@example.com · 07xx xxx xxx"></div>
+      <div><label>Client name</label><input id="toName" placeholder="Client / company"></div>
+      <div><label>Client contact</label><input id="toContact" placeholder="Email or phone"></div>
+      <div><label>Invoice number</label><input id="invNo" placeholder="INV-001"></div>
+      <div><label>Date</label><input id="invDate" type="date"></div>
+      <div><label>Currency</label>
+        <select id="currency">
+          <option value="KES">KES — Kenyan Shilling</option>
+          <option value="USD">USD — US Dollar</option>
+          <option value="EUR">EUR — Euro</option>
+          <option value="GBP">GBP — Pound</option>
+          <option value="NGN">NGN — Naira</option>
+          <option value="ZAR">ZAR — Rand</option>
+          <option value="TZS">TZS — Tanzania Shilling</option>
+        </select>
+      </div>
+      <div><label>Tax / VAT % (0 if none)</label><input id="taxRate" type="number" value="0" min="0" max="30"></div>
+    </div>
+    <div class="savehint">💾 Your details are saved on this device automatically</div>
+  </div>
+
+  <div class="card no-print">
+    <h2>Items</h2>
+    <div id="items"></div>
+    <button class="btn ghost" onclick="addItem()">+ Add item</button>
+    <div class="totals" id="totalsBox"></div>
+  </div>
+
+  <div class="card no-print">
+    <h2>Notes (optional)</h2>
+    <textarea id="notes" rows="2" placeholder="Payment via M-Pesa Paybill 000000 · Due in 14 days"></textarea>
+    <div class="row">
+      <button class="btn primary" onclick="generate()">⚡ Generate invoice</button>
+      <button class="btn gold" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+  </div>
+  </div>
+
+  <div id="invoicePreview">
+    <div class="card">
+      <div class="inv-head">
+        <div><h3>INVOICE</h3><div id="pInvNo" style="font-size:.85rem;color:#64748b"></div></div>
+        <div style="text-align:right;font-size:.85rem">
+          <div id="pDate"></div><div id="pFrom" style="font-weight:800;margin-top:6px"></div><div id="pFromC" style="color:#64748b"></div>
+        </div>
+      </div>
+      <div style="font-size:.85rem"><strong>Billed to:</strong> <span id="pTo"></span> <span id="pToC" style="color:#64748b"></span></div>
+      <table>
+        <thead><tr><th>Description</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amount</th></tr></thead>
+        <tbody id="pItems"></tbody>
+      </table>
+      <div class="totals" id="pTotals"></div>
+      <p id="pNotes" style="font-size:.85rem;color:#475569;margin-top:14px"></p>
+    </div>
+    <div class="row no-print" style="justify-content:center">
+      <button class="btn gold" onclick="window.print()">🖨️ Print / Save as PDF</button>
+      <button class="btn ghost" onclick="editAgain()">✏️ Edit again</button>
+    </div>
+  </div>
+
+  <div class="ad no-print">— Advertisement —</div>
+
+  <footer>
+    <p><strong>InvoiceSnap</strong> — free forever, your data never leaves your device.</p>
+    <p>Part of the <a href="https://gabmwiha.github.io/gabriel-asset-hub/">Gabriel Asset Hub</a> toolkit.</p>
+  </footer>
+</div>
+
+<script>
+const itemsEl=document.getElementById('items');
+function addItem(desc='',qty=1,rate=0){
+  const d=document.createElement('div');d.className='item';
+  d.innerHTML=`<input class="i-desc" placeholder="e.g. Logo design" value="${desc}">
+  <input class="i-qty" type="number" min="0" step="any" placeholder="Qty" value="${qty}">
+  <input class="i-rate" type="number" min="0" step="any" placeholder="Rate" value="${rate}">
+  <span class="i-amt" style="font-weight:700;font-size:.85rem"></span>
+  <button class="del" onclick="this.parentElement.remove();calc()">×</button>`;
+  itemsEl.appendChild(d);
+  d.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+  calc();
+}
+function calc(){
+  let sub=0;
+  document.querySelectorAll('#items .item').forEach(r=>{
+    const q=+r.querySelector('.i-qty').value||0, rt=+r.querySelector('.i-rate').value||0;
+    const a=q*rt; sub+=a;
+    r.querySelector('.i-amt').textContent=fmt(a);
+  });
+  const tax=sub*((+document.getElementById('taxRate').value||0)/100);
+  document.getElementById('totalsBox').innerHTML=
+    `<div>Subtotal: ${fmt(sub)}</div><div>Tax: ${fmt(tax)}</div><div class="grand">Total: ${fmt(sub+tax)}</div>`;
+  return {sub,tax,total:sub+tax};
+}
+function fmt(n){return document.getElementById('currency').value+' '+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function generate(){
+  const t=calc();
+  document.getElementById('pInvNo').textContent=document.getElementById('invNo').value||'INV-001';
+  document.getElementById('pDate').textContent='Date: '+(document.getElementById('invDate').value||new Date().toISOString().slice(0,10));
+  document.getElementById('pFrom').textContent=document.getElementById('fromName').value;
+  document.getElementById('pFromC').textContent=document.getElementById('fromContact').value;
+  document.getElementById('pTo').textContent=document.getElementById('toName').value;
+  document.getElementById('pToC').textContent=document.getElementById('toContact').value?' · '+document.getElementById('toContact').value:'';
+  const tb=document.getElementById('pItems');tb.innerHTML='';
+  document.querySelectorAll('#items .item').forEach(r=>{
+    const q=+r.querySelector('.i-qty').value||0, rt=+r.querySelector('.i-rate').value||0;
+    if(!r.querySelector('.i-desc').value&&!q)return;
+    tb.innerHTML+=`<tr><td>${r.querySelector('.i-desc').value}</td><td class="right">${q}</td><td class="right">${fmt(rt)}</td><td class="right">${fmt(q*rt)}</td></tr>`;
+  });
+  document.getElementById('pTotals').innerHTML=
+    `<div>Subtotal: ${fmt(t.sub)}</div><div>Tax: ${fmt(t.tax)}</div><div class="grand">TOTAL DUE: ${fmt(t.total)}</div>`;
+  document.getElementById('pNotes').textContent=document.getElementById('notes').value;
+  document.getElementById('builder').style.display='none';
+  document.getElementById('invoicePreview').style.display='block';
+  window.scrollTo(0,0);
+}
+function editAgain(){
+  document.getElementById('invoicePreview').style.display='none';
+  document.getElementById('builder').style.display='block';
+}
+/* --- Fixed details: prefilled for gabriel chege mwihaki, auto-saved on device --- */
 const DEFAULTS={fromName:'Gabriel Chege Mwihaki',fromContact:'0794511456',notes:'Payment via M-Pesa Paybill 714777 · Account 0794511466 · Due in 14 days'};
+function loadDetails(){
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem('invoicesnap_details')||'{}')}catch(e){}
+  const v={...DEFAULTS,...saved};
+  for(const id in v){const el=document.getElementById(id);if(el&&!el.value)el.value=v[id];}
+}
+function saveDetails(){
+  const data={};
+  ['fromName','fromContact','notes'].forEach(id=>{const el=document.getElementById(id);if(el&&el.value)data[id]=el.value;});
+  try{localStorage.setItem('invoicesnap_details',JSON.stringify(data))}catch(e){}
+}
+loadDetails();
+['fromName','fromContact','notes'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('input',saveDetails);
+});
+document.getElementById('invDate').value=new Date().toISOString().slice(0,10);
+document.getElementById('currency').addEventListener('change',calc);
+document.getElementById('taxRate').addEventListener('input',calc);
+addItem('',1,0);addItem('',1,0);
+</script>
+</body>
+</html>
