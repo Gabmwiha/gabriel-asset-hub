@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B2C Personal Wallet — Track Money In and Out</title>
+<meta name="description" content="A private personal wallet for Kenyans — track money received, money sent, and your running balance, all stored on your own device. Free forever.">
+<style>
+  :root{--green:#0a7d33;--gold:#f0b429;--dark:#0d1b0f;--paper:#f7f9f4;--red:#c0392b}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--paper);color:var(--dark);min-height:100vh}
+  header{background:var(--green);color:#fff;padding:1.8rem 1rem;text-align:center}
+  header h1{font-size:1.5rem}header p{opacity:.85;margin-top:.3rem;font-size:.88rem}
+  main{max-width:680px;margin:0 auto;padding:1.3rem 1rem 3rem}
+  .balance{background:var(--dark);color:#fff;border-radius:16px;padding:1.5rem;text-align:center;margin-bottom:1.1rem}
+  .balance .ksh{font-size:2.1rem;font-weight:800}
+  .row{display:flex;gap:.6rem;margin-bottom:1.1rem}
+  .stat{flex:1;background:#fff;border:1px solid #e3e8e0;border-radius:12px;padding:.75rem;text-align:center}
+  .stat b{color:var(--green);font-size:1.05rem}.stat.in b{color:var(--green)}.stat.out b{color:var(--red)}
+  .stat span{display:block;font-size:.72rem;color:#667;margin-top:.2rem}
+  .card{background:#fff;border:1px solid #e3e8e0;border-radius:14px;padding:1rem;margin-bottom:1.2rem}
+  .card h2{font-size:1rem;color:var(--green);margin-bottom:.7rem}
+  label{display:block;font-size:.78rem;font-weight:600;margin:.55rem 0 .2rem}
+  input,select{width:100%;padding:.6rem;border:1px solid #ccd5cc;border-radius:9px;font-size:.95rem}
+  button{background:var(--gold);border:none;color:var(--dark);font-weight:700;padding:.7rem 1.3rem;border-radius:10px;margin-top:.8rem;cursor:pointer;width:100%;font-size:.95rem}
+  .tx{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e3e8e0;border-radius:12px;padding:.7rem .9rem;margin-bottom:.55rem;font-size:.9rem}
+  .tx .who{font-weight:600}.tx .why{font-size:.76rem;color:#667}
+  .tx .amt{font-weight:800;white-space:nowrap;margin-left:.6rem}
+  .amt.in{color:var(--green)}.amt.out{color:var(--red)}
+  .empty{text-align:center;color:#788;padding:1.6rem 0;font-size:.88rem}
+  .note{font-size:.76rem;color:#788;text-align:center;margin-top:1rem;line-height:1.5}
+  footer{text-align:center;font-size:.78rem;color:#667;padding:1rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>👛 B2C Personal Wallet</h1>
+  <p>Your money, tracked — received, sent, held. Private and free.</p>
+</header>
+<main>
+  <div class="balance"><div class="ksh" id="bal">KSh 0</div><small>Current balance · stays on this device</small></div>
+  <div class="row">
+    <div class="stat in"><b id="totIn">KSh 0</b><span>Received</span></div>
+    <div class="stat out"><b id="totOut">KSh 0</b><span>Sent out</span></div>
+    <div class="stat"><b id="cnt">0</b><span>Transactions</span></div>
+  </div>
+  <div class="card">
+    <h2>➕ Money in</h2>
+    <label for="inFrom">From whom</label>
+    <input id="inFrom" placeholder="e.g. UFAA payout, M-Pesa, salary">
+    <label for="inReason">Reason</label>
+    <input id="inReason" placeholder="e.g. recovered dormant dividend">
+    <label for="inAmt">Amount (KSh)</label>
+    <input id="inAmt" type="number" min="1" placeholder="e.g. 5000">
+    <button id="btnIn">Receive</button>
+  </div>
+  <div class="card">
+    <h2>➖ Money out</h2>
+    <label for="outTo">To whom</label>
+    <input id="outTo" placeholder="e.g. family, shop, school">
+    <label for="outReason">Reason</label>
+    <input id="outReason" placeholder="e.g. claim documents, rent">
+    <label for="outAmt">Amount (KSh)</label>
+    <input id="outAmt" type="number" min="1" placeholder="e.g. 2000">
+    <button id="btnOut">Send out</button>
+  </div>
+  <h2 style="font-size:1rem;color:var(--green);margin-bottom:.6rem">📜 Ledger</h2>
+  <div id="list"></div>
+  <p class="note">Tracking tool only — real money still moves through M-Pesa, banks and official channels. No account, no server: everything stays on this device.</p>
+</main>
+<footer>B2C Personal Wallet · Built by Gabriel Chege · Powered by @Jones 17</footer>
+<script>
+const KEY='b2c_wallet_v1';let txs=[];try{txs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){txs=[]}
+const fmt=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(txs))}
+function render(){
+  let b=0,i=0,o=0;txs.forEach(t=>t.dir==='in'?i+=t.amt:o+=t.amt);b=i-o;
+  document.getElementById('bal').textContent=fmt(b);
+  document.getElementById('totIn').textContent=fmt(i);
+  document.getElementById('totOut').textContent=fmt(o);
+  document.getElementById('cnt').textContent=txs.length;
+  const l=document.getElementById('list');
+  if(!txs.length){l.innerHTML='<p class="empty">No transactions yet — receive your first one above 👆</p>';return}
+  l.innerHTML='';
+  txs.slice().reverse().forEach(t=>{
+    const d=document.createElement('div');d.className='tx';
+    d.innerHTML='<div><div class="who">'+(t.dir==='in'?'⬇️ from ':'⬆️ to ')+esc(t.party)+'</div><div class="why">'+esc(t.reason)+' · '+new Date(t.at).toLocaleString('en-KE')+'</div></div><div class="amt '+(t.dir==='in'?'in':'out')+'">'+(t.dir==='in'?'+':'-')+fmt(t.amt).slice(3)+' KSh</div>';
+    l.appendChild(d);
+  });
+}
+function add(dir,party,reason,amt){if(!party||!amt){alert('Fill every field first');return}txs.push({dir,party,reason,amt:Number(amt),at:Date.now()});save();render()}
+document.getElementById('btnIn').onclick=()=>{add('in',document.getElementById('inFrom').value.trim(),document.getElementById('inReason').value.trim(),document.getElementById('inAmt').value)};
+document.getElementById('btnOut').onclick=()=>{
+  const amt=Number(document.getElementById('outAmt').value);
+  let b=0;txs.forEach(t=>t.dir==='in'?b+=t.amt:b-=t.amt);
+  if(amt>b){alert('Not enough balance — receive first');return}
+  add('out',document.getElementById('outTo').value.trim(),document.getElementById('outReason').value.trim(),amt);
+};
+render();
+</script>
+</body>
+</html>

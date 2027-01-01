@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C2B Merchant Wallet — Get Paid by Customers</title>
+<meta name="description" content="A merchant wallet for Kenyan sellers — set up your Paybill or Till, create payment requests, mark them paid, and track daily revenue. Private and free.">
+<style>
+  :root{--green:#0a7d33;--gold:#f0b429;--dark:#0d1b0f;--paper:#f7f9f4;--red:#c0392b}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:var(--paper);color:var(--dark);min-height:100vh}
+  header{background:var(--dark);color:#fff;padding:1.8rem 1rem;text-align:center}
+  header h1{font-size:1.5rem}header p{opacity:.8;margin-top:.3rem;font-size:.88rem}
+  main{max-width:680px;margin:0 auto;padding:1.3rem 1rem 3rem}
+  .revenue{background:var(--green);color:#fff;border-radius:16px;padding:1.5rem;text-align:center;margin-bottom:1.1rem}
+  .revenue .ksh{font-size:2.1rem;font-weight:800}
+  .row{display:flex;gap:.6rem;margin-bottom:1.1rem}
+  .stat{flex:1;background:#fff;border:1px solid #e3e8e0;border-radius:12px;padding:.75rem;text-align:center}
+  .stat b{color:var(--green);font-size:1.05rem}
+  .stat span{display:block;font-size:.72rem;color:#667;margin-top:.2rem}
+  .card{background:#fff;border:1px solid #e3e8e0;border-radius:14px;padding:1rem;margin-bottom:1.2rem}
+  .card h2{font-size:1rem;color:var(--green);margin-bottom:.7rem}
+  label{display:block;font-size:.78rem;font-weight:600;margin:.55rem 0 .2rem}
+  input,select{width:100%;padding:.6rem;border:1px solid #ccd5cc;border-radius:9px;font-size:.95rem}
+  button{background:var(--gold);border:none;color:var(--dark);font-weight:700;padding:.7rem 1.3rem;border-radius:10px;margin-top:.8rem;cursor:pointer;width:100%;font-size:.95rem}
+  .req{background:#fff;border:1px solid #e3e8e0;border-left:5px solid var(--gold);border-radius:12px;padding:.7rem .9rem;margin-bottom:.55rem;font-size:.9rem}
+  .req.paid{border-left-color:var(--green)}
+  .req .who{font-weight:600}.req .why{font-size:.76rem;color:#667}
+  .req .amt{font-weight:800;color:var(--green);margin-top:.2rem}
+  .badge{display:inline-block;font-size:.66rem;font-weight:700;padding:.12rem .5rem;border-radius:999px;margin-left:.4rem;vertical-align:middle}
+  .b-pend{background:#fde9c8;color:#8a5a00}.b-paid{background:#d9f2e0;color:#0a7d33}
+  .req button{width:auto;padding:.35rem .8rem;font-size:.75rem;margin-top:.5rem;margin-right:.4rem}
+  .mark{background:var(--green);color:#fff}.del{background:#f5e0de;color:var(--red)}
+  .empty{text-align:center;color:#788;padding:1.6rem 0;font-size:.88rem}
+  .note{font-size:.76rem;color:#788;text-align:center;margin-top:1rem;line-height:1.5}
+  footer{text-align:center;font-size:.78rem;color:#667;padding:1rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏪 C2B Merchant Wallet</h1>
+  <p>Get paid by your customers — request, track, grow.</p>
+</header>
+<main>
+  <div class="revenue"><div class="ksh" id="rev">KSh 0</div><small>Total collected · stays on this device</small></div>
+  <div class="row">
+    <div class="stat"><b id="paidCnt">0</b><span>Payments collected</span></div>
+    <div class="stat"><b id="pendCnt">0</b><span>Awaiting payment</span></div>
+    <div class="stat"><b id="today">KSh 0</b><span>Today</span></div>
+  </div>
+  <div class="card">
+    <h2>🏪 My business</h2>
+    <label for="bName">Business name</label>
+    <input id="bName" placeholder="e.g. Gabriel's Duka">
+    <label for="bAcc">Paybill / Till number</label>
+    <input id="bAcc" placeholder="e.g. 247247">
+    <button id="btnBiz">Save business details</button>
+  </div>
+  <div class="card">
+    <h2>🧾 New payment request</h2>
+    <label for="cName">Customer name</label>
+    <input id="cName" placeholder="e.g. Mary W.">
+    <label for="cAmt">Amount (KSh)</label>
+    <input id="cAmt" type="number" min="1" placeholder="e.g. 350">
+    <label for="cWhy">For what</label>
+    <input id="cWhy" placeholder="e.g. 2kg maize flour">
+    <button id="btnReq">Create request</button>
+  </div>
+  <h2 style="font-size:1rem;color:var(--green);margin-bottom:.6rem">📋 Requests</h2>
+  <div id="list"></div>
+  <p class="note">Demo tracking wallet — real collections still go through M-Pesa Paybill/Till. Connect a payment API later to make it live. Everything stays on this device.</p>
+</main>
+<footer>C2B Merchant Wallet · Built by Gabriel Chege · Powered by @Jones 17</footer>
+<script>
+const KEY='c2b_wallet_v1';let biz=JSON.parse(localStorage.getItem('c2b_biz_v1')||'null')||{name:'',acc:''};
+let reqs=[];try{reqs=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){reqs=[]}
+const fmt=n=>'KSh '+Number(n||0).toLocaleString('en-KE');
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function save(){localStorage.setItem(KEY,JSON.stringify(reqs))}
+function render(){
+  let paid=0,pend=0,today=0;const t=new Date().toDateString();
+  reqs.forEach(r=>{if(r.paid){paid+=r.amt;if(new Date(r.at).toDateString()===t)today+=r.amt}else pend+=0});
+  document.getElementById('rev').textContent=fmt(paid);
+  document.getElementById('paidCnt').textContent=reqs.filter(r=>r.paid).length;
+  document.getElementById('pendCnt').textContent=reqs.filter(r=>!r.paid).length;
+  document.getElementById('today').textContent=fmt(today);
+  document.getElementById('bName').value=biz.name;document.getElementById('bAcc').value=biz.acc;
+  const l=document.getElementById('list');
+  if(!reqs.length){l.innerHTML='<p class="empty">No requests yet — create your first one above 👆</p>';return}
+  l.innerHTML='';
+  reqs.slice().reverse().forEach(r=>{
+    const d=document.createElement('div');d.className='req'+(r.paid?' paid':'');
+    d.innerHTML='<div class="who">'+esc(r.customer)+'<span class="badge '+(r.paid?'b-paid':'b-pend')+'">'+(r.paid?'PAID':'PENDING')+'</span></div>'+
+      '<div class="why">'+esc(r.why)+' · '+new Date(r.at).toLocaleString('en-KE')+(biz.acc?' · '+esc(biz.name)+' (Till/Paybill '+esc(biz.acc)+')':'')+'</div>'+
+      '<div class="amt">'+fmt(r.amt)+'</div>';
+    if(!r.paid){const b=document.createElement('button');b.className='mark';b.textContent='Mark paid';b.onclick=()=>{r.paid=true;r.paidAt=Date.now();save();render()};d.appendChild(b)}
+    const del=document.createElement('button');del.className='del';del.textContent='Remove';del.onclick=()=>{if(confirm('Remove this request?')){reqs.splice(reqs.indexOf(r),1);save();render()}};d.appendChild(del);
+    l.appendChild(d);
+  });
+}
+document.getElementById('btnBiz').onclick=()=>{biz={name:document.getElementById('bName').value.trim(),acc:document.getElementById('bAcc').value.trim()};localStorage.setItem('c2b_biz_v1',JSON.stringify(biz));render();alert('Business details saved ✅')};
+document.getElementById('btnReq').onclick=()=>{
+  const c=document.getElementById('cName').value.trim(),a=Number(document.getElementById('cAmt').value),w=document.getElementById('cWhy').value.trim();
+  if(!c||!a){alert('Customer name and amount are required');return}
+  reqs.push({customer:c,amt:a,why:w||'—',paid:false,at:Date.now()});save();render();
+  document.getElementById('cName').value='';document.getElementById('cAmt').value='';document.getElementById('cWhy').value='';
+};
+render();
+</script>
+</body>
+</html>
